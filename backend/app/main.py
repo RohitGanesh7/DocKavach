@@ -16,6 +16,7 @@ async def lifespan(_: FastAPI):
     shutil.rmtree(config.JOB_ROOT, ignore_errors=True)  # nothing survives a restart
     config.JOB_ROOT.mkdir(parents=True, mode=0o700, exist_ok=True)
     db.init()
+    security.bootstrap_admin()
     sweeper = asyncio.create_task(store.janitor())
     yield
     sweeper.cancel()

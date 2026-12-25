@@ -21,6 +21,21 @@ def hash_password(password: str) -> str:
     return f"{salt.hex()}:{_scrypt(password, salt).hex()}"
 
 
+def bootstrap_admin() -> None:
+    """Create or promote an admin from ADMIN_EMAIL / ADMIN_PASSWORD env vars if set."""
+    import os
+    email = os.getenv("ADMIN_EMAIL", "").strip().lower()
+    password = os.getenv("ADMIN_PASSWORD", "")
+    if not email or "@" not in email or len(password) < 8:
+        return
+    with db.connect() as con:
+        con.execute(
+            "INSERT INTO users (email, name, password, role, created) VALUES (?,?,?,'admin',?) "
+            "ON CONFLICT(email) DO UPDATE SET password = excluded.password, role = 'admin', disabled = 0",
+            (email, email.split("@")[0], hash_password(password), time.time()),
+        )
+
+
 def check_password(password: str, stored: str) -> bool:
     salt, key = stored.split(":")
     return hmac.compare_digest(_scrypt(password, bytes.fromhex(salt)), bytes.fromhex(key))
