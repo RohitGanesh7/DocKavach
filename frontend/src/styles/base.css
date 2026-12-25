@@ -1,0 +1,31 @@
+/* The look comes from security envelopes: plain white outside, blue tint printed inside. */
+:root {
+  color-scheme: light;
+  --ink: #14204a; --soft: #53608a; --tint: #24409e; --deep: #1a3080; --pale: #e8edfa; --rule: #c9d3ee;
+  --white: #fff; --stamp: #9a3b12; --stamp-pale: #fbeee6;
+  --lining: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%2324409e' stroke-width='1.300'%3E%3Cpath d='M0 0q6 12 12 12T24 24M24 0q-6 12-12 12T0 24M12 0v5M12 19v5M0 12h5M19 12h5'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Ccircle r='3'/%3E%3Ccircle cx='24' r='3'/%3E%3Ccircle cy='24' r='3'/%3E%3Ccircle cx='24' cy='24' r='3'/%3E%3C/svg%3E");
+}
+*, ::before, ::after { box-sizing: border-box }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100% }
+body { margin: 0; background: var(--white); color: var(--ink); font: 400 18px/1.45 'Anek Latin Variable', system-ui, sans-serif }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0 }
+ul, ol { list-style: none }
+h1:focus, h2:focus { outline: none }
+small { font-size: 15px; color: var(--soft) }
+a { color: inherit }
+button, input, select { font: inherit; color: inherit }
+button { cursor: pointer }
+:focus-visible { outline: 3px solid #f0a53a; outline-offset: 2px }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+.primary, .quiet { min-height: 46px; padding: 2px 20px 0; border-radius: 4px; font-weight: 600; border: 1.500px solid var(--tint) }
+.primary { background: var(--tint); color: var(--white) }
+.primary:hover { background: var(--deep) }
+.quiet { background: none; border-color: transparent; color: var(--tint); padding-inline: 8px; text-decoration: underline; text-underline-offset: 4px }
+button:disabled { opacity: .45; cursor: not-allowed }
+
+.bar { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: auto; padding: 18px 32px }
+.bar a { padding: 8px 0 }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 700; font-stretch: 88%; text-decoration: none }
+.brand svg { width: 30px; margin-top: -4px; fill: none; stroke: currentColor; stroke-width: 2.200; stroke-linejoin: round }
+

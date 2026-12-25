@@ -1,0 +1,83 @@
+/* Sign-in, account and admin screens */
+.waiting { display: grid; place-items: center; min-height: 100vh; color: var(--soft) }
+.auth { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 100vh }
+.auth-side { display: flex; flex-direction: column; justify-content: center; gap: 24px; padding: 48px clamp(28px, 5vw, 72px); color: var(--white); background: var(--tint) }
+.auth-side .brand { align-self: flex-start }
+.auth-side h2 { font-size: clamp(38px, 4.500vw, 62px); line-height: 1; font-stretch: 78%; max-width: 9em }
+.auth-side li { padding: 12px 0; border-top: 1px solid #ffffff40; color: #dfe6fb; max-width: 30em }
+.auth-main { position: relative; display: grid; place-items: center; padding: 40px 24px; background: #f5f7fd }
+.auth-main::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 18px; background: var(--lining) #d5def5 }
+.auth form { display: flex; flex-direction: column; gap: 14px; width: min(420px, 100%); padding: 32px; border: 1.500px solid var(--rule); border-radius: 14px; background: var(--white); box-shadow: 0 18px 50px #14204a1f }
+.auth h1 { font-size: 34px; line-height: 1.100; font-stretch: 82% }
+.auth a, .lastin a { color: var(--tint); font-weight: 600 }
+.auth label, .fields label { display: flex; flex-direction: column; gap: 5px; font-size: 16px; font-weight: 600 }
+.auth input:not([type=checkbox]), .fields input, .table-head input, .table-head select { min-height: 46px; padding: 2px 12px 0; border: 1.500px solid #7d8bb8; border-radius: 6px; background: var(--white); font-weight: 400; min-width: 0 }
+.auth label.check { flex-direction: row; align-items: center; gap: 8px; font-weight: 400 }
+
+.who { display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-top: 1px solid #ffffff2e }
+.app .who { display: flex }
+.who a { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 4px 8px; border-radius: 6px; text-decoration: none; font-size: 16px; line-height: 1.100 }
+.who a[aria-current] { background: #ffffff26 }
+.who a b { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--white); color: var(--deep) }
+.who a span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.who small { display: block; color: #b9c6f0; font-size: 13px }
+.who button { flex: none; padding: 6px 10px 4px; border: 1.500px solid #ffffff66; border-radius: 4px; background: none; color: var(--white); font-size: 14px }
+
+.lastin { margin: -12px 0; font-size: 15px; color: var(--soft) }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start }
+.card .fields { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; padding: 0; border: 0; background: none }
+.fields .primary { align-self: flex-start }
+.danger .primary { background: var(--stamp); border-color: var(--stamp) }
+.ok-note { color: #146c41; font-weight: 600 }
+.scroll { position: relative; overflow-x: auto }
+.columns li { position: relative }
+.dash-bar { flex-wrap: wrap }
+.scroll table { min-width: 560px }
+.card tr.failed td { color: var(--stamp) }
+.card tr.blocked td { color: var(--soft) }
+.scroll td:last-child, .scroll th:last-child { text-align: left }
+.card td small { display: block; font-weight: 400; font-size: 13px }
+
+.tally { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1px; margin: 0; border: 1.500px solid var(--rule); border-radius: 14px; background: var(--rule); overflow: hidden }
+.tally div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 16px 18px; background: var(--white) }
+.tally dt { font-size: 14px; color: var(--soft) }
+.tally dd { margin: 0; font-size: 44px; line-height: 1.050; font-weight: 700; font-stretch: 75% }
+.tally .warn dd { color: var(--stamp) }
+.charts { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px }
+.legend { display: flex; gap: 16px; font-size: 13px; color: var(--soft); margin-top: 4px }
+.legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; background: var(--tint) }
+.legend i.bad { background: var(--stamp) }
+.columns { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; margin-top: 12px; text-align: center }
+.columns span { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 124px; border-bottom: 1.500px solid var(--rule) }
+.columns i { width: 100%; max-width: 26px; background: var(--tint) }
+.columns i.bad { background: var(--stamp) }
+.columns small { font-size: 12px }
+.ranking li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 7px 0; font-size: 15px }
+.ranking i { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--tint) }
+.table-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.table-head .filters { margin: 0 auto 0 0 }
+
+@media (max-width: 900px) {
+  .auth { grid-template-columns: minmax(0, 1fr) }
+  .auth-side { padding: 24px 20px; gap: 12px }
+  .auth-side ul { display: none }
+  .auth-main { padding: 24px 16px }
+  .auth form { padding: 24px 20px }
+  .pair, .charts { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 800px) {
+  .tally div:last-child { grid-column: 1 / -1 }
+  .app .who { display: none }
+  .app .who.open { display: flex }
+  .scroll td:nth-child(2) { display: table-cell }
+}
+
+/* Per-tool 1-5 star rating widget */
+.rating-box { margin-top: 16px; padding: 14px; border: 1.5px solid var(--rule); border-radius: 6px; background: var(--white) }
+.rating-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 15px }
+.rating-head span { color: var(--soft); font-size: 14px }
+.stars { display: flex; gap: 4px }
+.star { border: 0; background: none; padding: 2px 4px; font-size: 24px; line-height: 1; color: var(--rule); transition: transform .1s ease, color .1s ease }
+.star.on { color: #d98218 }
+.star:hover:not(:disabled) { transform: scale(1.12) }
+.rating-note { margin-top: 6px; font-size: 14px; color: var(--soft) }

@@ -1,0 +1,51 @@
+@media (max-width: 960px) {
+  .hero-in { grid-template-columns: minmax(0, 1fr); gap: 0; padding-bottom: 48px }
+  .envelope { width: 100%; max-width: 560px }
+  .tools { grid-template-columns: repeat(2, 1fr) }
+  .desk { grid-template-columns: minmax(0, 1fr); align-content: start }
+  aside { padding-bottom: 20px }
+  .proof { grid-template-columns: 1fr; gap: 12px }
+}
+@media (max-width: 600px) {
+  .bar, .hero-in, #tools, aside, .surface { padding-inline: 20px }
+  .tools { grid-template-columns: 1fr }
+  .tools a { padding-block: 14px }
+  .paper { margin-inline: 18px; padding-inline: 20px }
+  .flap { height: 100px }
+  .lining { top: 99px; background-position-y: -3px }
+  .paper { margin-top: -50px }
+  .proof { padding: 28px 22px }
+  .sheets.large { grid-template-columns: minmax(0, 1fr) }
+  .sheets, .sheets.small { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px }
+  .sheet { height: 180px }
+  .tray { flex-wrap: wrap; gap: 0 }
+  .empty { min-height: 380px }
+}
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; scroll-behavior: auto !important } .spin { animation-duration: 3s } }
+
+
+@media (max-width: 1100px) {
+  .how-grid { grid-template-columns: minmax(0, 1fr) }
+  .bench { grid-template-columns: minmax(0, 1fr) }
+  .studio aside { position: static; max-height: none }
+  .studio .surface, .studio .drop-in { min-height: 340px }
+  .steps { margin-left: 0 }
+}
+@media (max-width: 800px) {
+  .app { display: block }
+  .side { position: sticky; z-index: 20; height: auto; max-height: 100dvh }
+  .side-top { padding: 10px 16px }
+  .side .menu { display: block; min-height: 40px; padding: 2px 16px 0; border: 1.500px solid var(--white); border-radius: 4px; background: none; color: var(--white) }
+  .side-nav { display: none }
+  .side-nav.open { display: block }
+  .state { display: none }
+  .talk { height: calc(100dvh - 62px) }
+  .welcome { padding: 20px 12px }
+  .welcome ul { grid-template-columns: 1fr }
+  .page-head { padding: 20px 16px 16px }
+  .page-head h1 { font-size: 32px }
+  .bench, .related { padding-inline: 16px }
+  .talk-head { padding-inline: 16px }
+  .steps li { font-size: 13px; padding-right: 10px }
+}
+@media (max-width: 420px) { .bar-links > a:not(.open-app) { display: none } .brand { font-size: 21px } }

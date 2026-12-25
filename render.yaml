@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: dockavach-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: ALLOW_SIGNUP
+        value: "1"
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: WORKERS
+        value: "1"
+      - key: MAX_MB
+        value: "20"
+      - key: JOB_TTL_SECONDS
+        value: "900"
+      - key: JOB_ROOT
+        value: /tmp/dockavach-jobs
+      - key: DB_PATH
+        value: /data/dockavach.db

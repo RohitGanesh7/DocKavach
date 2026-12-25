@@ -1,0 +1,94 @@
+services:
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_STATS_ID: "${STATS_ID:-}"
+    ports: ["8080:8080"]
+    networks: [public, private]
+    depends_on: [api]
+    read_only: true
+    tmpfs: ["/tmp", "/src/node_modules/.vite-temp:uid=1000,gid=1000"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    networks: [private]            # no route to the internet, in or out
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+      - /jobs:size=2g,mode=0700,uid=10001   # documents live here: RAM, not disk
+    volumes: ["data:/data"]        # accounts and sign-in log (SQLite), kept across restarts
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 6g
+    memswap_limit: 6g              # equal to mem_limit, so documents can't be swapped to disk
+    pids_limit: 300
+    init: true
+    environment:
+      MAX_MB: "50"
+      ALLOW_SIGNUP: "${ALLOW_SIGNUP:-1}"
+      COOKIE_SECURE: "${COOKIE_SECURE:-0}"
+      WORKERS: "2"
+      JOB_TTL_SECONDS: "900"
+      LLM_URL: "${LLM_URL:-}"
+      LLM_MODEL: "${LLM_MODEL:-qwen2.5:7b}"
+    restart: unless-stopped
+
+  umami:                           # visit counts, only with --profile stats
+    image: ghcr.io/umami-software/umami:latest
+    profiles: [stats]
+    networks: [public, statsdb]
+    ports: ["127.0.0.1:3001:3000"]  # the dashboard is reachable from the server only
+    environment:
+      DATABASE_URL: "postgresql://umami:${STATS_DB_PASSWORD:-}@statsdb:5432/umami"
+      APP_SECRET: "${STATS_SECRET:-}"
+    depends_on:
+      statsdb:
+        condition: service_healthy
+    restart: unless-stopped
+
+  statsdb:
+    image: postgres:16-alpine
+    profiles: [stats]
+    networks: [statsdb]
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: "${STATS_DB_PASSWORD:-}"
+    volumes: ["stats:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama
+    profiles: [ai]
+    networks: [private]
+    volumes: ["models:/root/.ollama"]
+    restart: unless-stopped
+
+  model-download:
+    image: ollama/ollama
+    profiles: [download]
+    networks: [public]
+    volumes: ["models:/root/.ollama"]
+    entrypoint: ["sh", "-c", "ollama serve >/dev/null & sleep 5; ollama pull $${LLM_MODEL}"]
+    environment:
+      LLM_MODEL: "${LLM_MODEL:-qwen2.5:7b}"
+
+volumes:
+  data:
+  models:
+  stats:
+
+networks:
+  public:
+  private:
+    internal: true
+  statsdb:
+    internal: true

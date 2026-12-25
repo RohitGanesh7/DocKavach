@@ -1,0 +1,31 @@
+/* Tool page */
+.studio { padding-bottom: 96px }
+.studio .page-head .icon { width: 56px }
+.studio.server .page-head .icon { stroke: var(--stamp) }
+.studio.server .page-head .icon .fill { fill: var(--stamp-pale) }
+.crumb { font-size: 14px; margin: 0 0 4px !important }
+.steps { display: flex; gap: 6px; margin-left: auto }
+.steps li { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border: 1.500px solid var(--rule); border-radius: 30px; background: var(--white); font-size: 15px; font-weight: 600; color: var(--soft) }
+.steps b { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--pale); color: var(--deep); font-size: 13px }
+.steps li[aria-current] { border-color: var(--tint); color: var(--ink) }
+.steps li[aria-current] b, .steps li.past b { background: var(--tint); color: var(--white) }
+.bench { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; padding: 0 32px; align-items: start }
+.studio .surface { min-height: 520px; padding: 20px; border: 1.500px solid var(--rule); border-radius: 14px; outline-offset: 2px }
+.studio .bench.start .surface { padding: 0; border: 0; background: none; display: flex }
+.studio .bench.start .surface > * { flex: 1 }
+.studio .drop-in { min-height: 500px }
+.studio aside { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; padding: 18px; background: var(--white); border: 1.500px solid var(--rule); border-radius: 14px }
+.studio aside h2 { font-size: 22px; font-stretch: 84%; margin-bottom: 12px }
+.studio aside form { margin-top: 18px }
+.route { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; font-weight: 600 }
+.route span { padding: 4px 8px 2px; border-radius: 4px; background: var(--pale); color: var(--deep) }
+.route span:nth-of-type(2) { background: var(--tint); color: var(--white) }
+.server .route span:nth-of-type(2) { background: var(--stamp) }
+.route i { flex: 1; min-width: 8px; border-top: 2px dashed var(--rule) }
+.route p { width: 100%; margin-top: 6px; font-size: 15px; font-weight: 400; line-height: 1.350; color: var(--soft) }
+.studio aside { display: flex; flex-direction: column }
+.studio aside > * { flex: none }
+.studio .route { order: -2 }
+.studio aside .result { order: -1; margin-top: 18px; padding-bottom: 6px }
+.related { padding: 32px 32px 0 }
+.related h2 { font-size: 22px; font-stretch: 84%; margin-bottom: 10px }

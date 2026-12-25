@@ -1,0 +1,41 @@
+// One sheet of paper, marked differently for each job.
+const sheet = 'M9 5h15l7 7v23H9z'
+const marks: Record<string, React.ReactNode> = {
+  merge: <><path d="M5 9h12l5 5v17H5z" /><path className="fill" d="M18 9h11l6 6v20H18z" /><path d="M29 9v6h6" /></>,
+  pages: <><path className="fill" d="M4 10h13v19H4z" /><path d="M23 10h13v19H23zM12 34h15m-4-4 4 4-4 4" /></>,
+  'images-to-pdf': <><path className="fill" d={sheet} /><path d="m9 30 7-9 5 6 3-4 7 8" /><circle cx="16" cy="13" r="2" /></>,
+  'pdf-to-images': <><path d="M5 5h14l5 5v17H5z" /><path className="fill" d="M15 18h20v16H15z" /><path d="m15 31 6-7 5 5 3-3 6 5" /></>,
+  protect: <><path d={sheet} /><path className="fill" d="M14 21h12v9H14z" /><path d="M16.500 21v-3a3.500 3.500 0 0 1 7 0v3" /></>,
+  unlock: <><path d={sheet} /><path className="fill" d="M14 21h12v9H14z" /><path d="M16.500 21v-5a3.500 3.500 0 0 1 6.800-1" /></>,
+  'safe-id': <><path className="fill" d="M4 9h32v23H4z" /><circle cx="13" cy="18" r="3.500" /><path d="M8 27c1-5 9-5 10 0M23 16h8M23 22h8M23 27h5" /></>,
+  kit: <><path d="M14 11V6h12v5" /><path className="fill" d="M5 11h30v23H5z" /><path d="m14 23 4 4 8-9" /></>,
+  'ai-explain': <><path className="fill" d={sheet} /><path d="M16.500 17a3.500 3.500 0 1 1 5 3.200c-1.200.6-1.500 1.400-1.500 2.800M20 28v.5" /></>,
+  redact: <><path d={sheet} /><path d="M14 15h12M14 29h8" /><path style={{ fill: 'currentColor' }} d="M13 19h14v6H13z" /></>,
+  clean: <><path d={sheet} /><path className="fill" d="m20 15 2.500 6 6 2.500-6 2.500-2.500 6-2.500-6-6-2.500 6-2.500z" /></>,
+  watermark: <><path className="fill" d={sheet} /><path d="m13 30 14-14M13 22l7-7m0 15 7-7" /></>,
+  numbers: <><path className="fill" d={sheet} /><path d="M14 14h7m-7 5h12M20 26v5m-2-4 2-1" /></>,
+  'shrink-images': <><path strokeDasharray="3 3" d="M5 5h30v30H5z" /><path className="fill" d="M5 18h17v17H5z" /><path d="M31 9l-7 7m0-5v5h5" /></>,
+  split: <><path className="fill" d="M10 4h15l6 6v8H10z" /><path d="M10 24h21v12H10z" /><path strokeDasharray="3 3" d="M4 21h33" /></>,
+  scan: <><path d="M4 12V4h8M28 4h8v8M36 28v8h-8M12 36H4v-8" /><path className="fill" d="m13 10 17 3-3 18-17-3z" /></>,
+  heic: <><path className="fill" d="M10 4h20v32H10z" /><path d="m10 27 7-8 5 6 3-3 5 6M17 8h6" /></>,
+  'target-size': <><path className="fill" d={sheet} /><path d="M13 26h14M20 10v12m-5-5 5 5 5-5" /></>,
+  edit: <><path d="M9 5h15l7 7v23H9z" /><path className="fill" d="m14 28 2-6 13-13 4 4-13 13z" /></>,
+  crop: <><path d="M12 4v24h24" /><path d="M4 12h24v24" /><path className="fill" d="M12 12h16v16H12z" /></>,
+  flatten: <><path className="fill" d="m4 27 16-7 16 7-16 7z" /><path d="M20 4v12m-5-5 5 5 5-5" /></>,
+  bulk: <><path d="M14 4h20v26" /><path className="fill" d="M6 11h22v25H6z" /><circle cx="17" cy="21" r="4" /><path d="M11 30h12" /></>,
+  invoice: <><path className="fill" d="M9 4h22v32l-4-3-4 3-3-3-3 3-4-3-4 3z" /><path d="M14 12h12M14 18h12M14 24h6" /></>,
+  'to-word': <><path d="M5 5h14v18H5z" /><path className="fill" d="M19 17h16v18H19z" /><path d="m22 22 2 8 3-6 3 6 2-8M10 29h4m-2-2 3 2-3 2" /></>,
+  'to-excel': <><path className="fill" d="M8 6h24v28H8z" /><path d="M8 15h24M8 24h24M20 6v28" /></>,
+  'to-slides': <><path className="fill" d="M5 7h30v20H5z" /><path d="M20 27v5m-7 3 7-3 7 3M12 20v-5m8 5v-8m8 8v-3" /></>,
+  html: <><path className="fill" d={sheet} /><path d="m17 17-4 5 4 5m7-10 4 5-4 5" /></>,
+  'ai-chat': <><path className="fill" d="M5 7h30v21H18l-8 7v-7H5z" /><path d="M12 15h16M12 21h10" /></>,
+  'ai-summary': <><path className="fill" d={sheet} /><path d="M14 15h12M14 21h8M14 27h5" /></>,
+  'ai-translate': <><path d="M5 6h18v17H5z" /><path className="fill" d="M17 17h18v17H17z" /><path d="M9 12h10m-5-3v3m-4 7c5-1 7-4 8-7M22 30l4-9 4 9m-7-3h6" /></>,
+  'ai-extract': <><path d="M9 5h15l7 7v6M9 5v30h8" /><path className="fill" d="M18 22h18v13H18z" /><path d="M18 28h18M27 22v13" /></>,
+  ocr: <><path className="fill" d={sheet} /><path d="M14 16h8m-8 5h12m-12 5h9M4 11V5h3M36 29v6h-3" /></>,
+  office: <><path d="M5 5h13l5 5v15H5z" /><path className="fill" d="M17 16h12l6 6v13H17z" /><path d="M9 12h7m-7 5h4" /></>,
+  compress: <><path className="fill" d="M10 13h20v14H10z" /><path d="M20 3v7m-3-3 3 3 3-3M20 37v-7m-3 3 3-3 3 3" /></>,
+}
+export const Icon = ({ id }: { id: string }) => (
+  <svg className="icon" viewBox="0 0 40 40" aria-hidden="true">{marks[id]}</svg>
+)

@@ -1,0 +1,43 @@
+/* Home */
+.hero { background: var(--tint); color: var(--white); overflow: hidden }
+.hero-in { max-width: 1200px; margin: auto; padding: 24px 32px 72px; display: grid; grid-template-columns: 1fr minmax(0, 520px); gap: 64px; align-items: end }
+.pitch { padding-bottom: 28px }
+.hero h1 { font-size: clamp(46px, 6.400vw, 88px); line-height: .94; font-weight: 700; font-stretch: 78%; letter-spacing: -.015em; text-wrap: balance }
+.pitch p { max-width: 30em; margin-top: 24px; font-size: 20px; color: #dfe6fb; text-wrap: pretty }
+
+.envelope { position: relative; color: var(--ink); isolation: isolate }
+.flap { height: 130px; margin-bottom: -1px; background: var(--lining) #d5def5; clip-path: polygon(0 100%, 45% 7%, 47% 3%, 49% .8%, 50% .5%, 51% .8%, 53% 3%, 55% 7%, 100% 100%) }
+.lining { position: absolute; inset: 129px 0 0; z-index: -1; background: var(--lining) 0 -9px #d5def5 }
+.paper { position: relative; margin: -70px 32px 0; padding: 32px 28px 168px; min-height: 340px; background: var(--white); box-shadow: 0 2px 14px #14204a40; transition: translate .25s ease-out }
+.over .paper { translate: 0 14px }
+.ask { font-size: 27px; line-height: 1.150; font-weight: 600; font-stretch: 86%; margin-bottom: 20px; text-wrap: balance }
+.name { overflow-wrap: anywhere }
+.paper .quiet { margin: 10px 0 0 -8px }
+.front { position: absolute; left: 0; bottom: 0; width: 100%; height: 170px; pointer-events: none; filter: drop-shadow(0 -1px 2px #14204a38) }
+.front .side { fill: #f1f4fd }
+.front .fold { fill: var(--white); stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke }
+.chips { display: flex; flex-wrap: wrap; gap: 8px }
+.chips button { min-height: 40px; padding: 2px 14px 0; border-radius: 4px; border: 1.500px solid var(--tint); background: var(--pale); color: var(--deep); font-weight: 600; font-size: 16px }
+.chips button:hover { background: var(--tint); color: var(--white) }
+.chips .server { border-color: var(--stamp); background: var(--stamp-pale); color: var(--stamp) }
+.chips .server:hover { background: var(--stamp) }
+
+#tools { max-width: 1200px; margin: auto; padding: 72px 32px 80px }
+#tools section + section { margin-top: 72px }
+#tools h2 { font-size: 40px; line-height: 1.050; font-weight: 700; font-stretch: 82% }
+.lead { max-width: 38em; margin: 10px 0 24px; color: var(--soft) }
+.tools { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 40px }
+.tools li { border-top: 1.500px solid var(--rule) }
+.tools a { display: flex; align-items: center; gap: 18px; padding: 20px 0; text-decoration: none }
+.tools strong { display: block; font-size: 21px; line-height: 1.200; font-weight: 600; font-stretch: 92% }
+.tools a:hover strong { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px }
+.icon { flex: none; width: 48px; fill: none; stroke: var(--tint); stroke-width: 1.800; stroke-linejoin: round; stroke-linecap: round }
+.icon .fill { fill: var(--pale) }
+.remote .icon { stroke: var(--stamp) }
+.remote .icon .fill { fill: var(--stamp-pale) }
+.remote .tools li { border-color: #ecd3c5 }
+.proof { background: var(--pale); padding: 40px; display: grid; grid-template-columns: 1fr 1.400fr; gap: 40px; align-items: center }
+.proof p { font-size: 20px; max-width: 32em }
+footer { background: var(--ink); color: var(--white); padding: 28px max(32px, calc((100% - 1136px) / 2)); display: flex; flex-wrap: wrap; gap: 8px 32px; justify-content: space-between; align-items: center }
+.notice { padding: 12px 16px; background: var(--stamp-pale); color: var(--stamp); margin-bottom: 20px; font-size: 16px }
+

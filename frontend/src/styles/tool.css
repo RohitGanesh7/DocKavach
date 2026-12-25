@@ -1,0 +1,100 @@
+/* Tool */
+.work { min-height: 100vh; display: flex; flex-direction: column }
+.work > .bar { width: 100%; max-width: none }
+.desk { flex: 1; display: grid; grid-template-columns: 380px minmax(0, 1fr) }
+aside { padding: 24px 32px 48px }
+aside h1 { font-size: 46px; line-height: .98; font-weight: 700; font-stretch: 80% }
+.where { margin: 14px 0 26px; padding: 10px 14px; font-size: 16px; line-height: 1.350; background: var(--pale); color: var(--deep) }
+.server .where { background: var(--stamp-pale); color: var(--stamp) }
+.field { margin-bottom: 18px }
+.field label { display: flex; justify-content: space-between; margin-bottom: 4px; font-weight: 600; font-size: 16px }
+.field select, .field input:not([type=range]) { width: 100%; height: 46px; padding: 2px 12px 0; border: 1.500px solid #7d8bb8; border-radius: 4px; background: var(--white) }
+.field textarea { width: 100%; padding: 8px 12px; border: 1.500px solid #7d8bb8; border-radius: 4px; font: inherit; color: inherit; resize: vertical }
+.field input[type=file] { height: auto; padding: 8px }
+.result pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 360px; overflow: auto; padding: 12px; margin: 10px 0 0; background: var(--pale); font: 16px/1.45 inherit }
+.toolbar, .inspect, .pager, .pad { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px }
+.toolbar button { min-height: 40px; padding: 2px 14px 0; border: 1.500px solid var(--tint); border-radius: 4px; background: var(--white); color: var(--deep); font-weight: 600; font-size: 16px }
+.toolbar button[aria-pressed=true] { background: var(--tint); color: var(--white) }
+.inspect label { display: flex; align-items: center; gap: 8px; font-size: 16px }
+.inspect input:not([type=range]) { height: 40px; padding: 0 10px; border: 1.500px solid #7d8bb8; border-radius: 4px }
+.pad canvas { width: 100%; max-width: 500px; aspect-ratio: 500 / 140; background: var(--white); border: 1.500px dashed var(--tint); touch-action: none; cursor: crosshair }
+.fields { margin-bottom: 16px; background: var(--white); padding: 12px 16px; max-height: 280px; overflow: auto }
+.fields label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.500fr); gap: 10px; margin-top: 8px; font-size: 16px; overflow-wrap: anywhere }
+.page { position: relative; max-width: 760px; margin: auto; box-shadow: 0 1px 10px #14204a33; background: var(--white) }
+.page > img { display: block; width: 100%; cursor: crosshair }
+.mark { position: absolute; display: flex; align-items: center; padding: 0; border: 0; background: none; white-space: nowrap; line-height: 1; color: #101a3d; cursor: move; touch-action: none }
+.mark.on { outline: 1.500px dashed var(--tint) }
+.mark.highlight { background: #ffdb3380 }
+.mark.box { border: 2px solid var(--tint) }
+.mark img { width: 100%; height: 100%; pointer-events: none }
+.field input[type=range] { width: 100%; height: 30px; accent-color: var(--tint) }
+.field small { display: block; margin-top: 4px }
+.hint { margin-bottom: 12px; color: var(--soft) }
+form .primary, .result .primary { width: 100% }
+.status { display: flex; align-items: center; gap: 10px; min-height: 28px; margin-top: 12px }
+.spin { width: 16px; height: 16px; border: 2.500px solid var(--rule); border-top-color: var(--tint); border-radius: 50%; animation: turn .8s linear infinite }
+@keyframes turn { to { rotate: 1turn } }
+.error { padding: 12px 14px; background: #fdeaea; color: #98161f; font-size: 17px }
+.result { border-top: 1.500px solid var(--rule); padding-top: 18px }
+.result h2 { font-size: 30px; line-height: 1.200; font-stretch: 84% }
+.result h3 { margin: 28px 0 10px; font-size: 17px }
+.result li:has(> .name) { margin: 10px 0 14px }
+.result li .name, .result li small { display: block }
+.result li .primary { margin-top: 12px }
+
+.surface { background: var(--pale); padding: 24px 32px 56px; outline: 3px dashed transparent; outline-offset: -12px }
+.surface.over { outline-color: var(--tint) }
+.empty { min-height: min(560px, 70vh); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center }
+.empty p { margin-top: 26px; font-size: 27px; font-weight: 600; font-stretch: 86% }
+.empty .primary { margin-top: 20px }
+.empty .blank { width: 132px; height: 178px; box-shadow: 0 2px 10px #14204a26 }
+.blank { width: 100%; aspect-ratio: 1 / 1.340; background: var(--lining) #d5def5; border: 8px solid var(--white); display: grid; place-items: center }
+.blank b { background: var(--white); padding: 5px 12px 2px; font-size: 20px }
+.tray { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px }
+.tray p { font-weight: 600; overflow-wrap: anywhere }
+.tray.sub { margin-top: -12px }
+.tray.sub p { font-weight: 400 }
+.tray .quiet { flex: none }
+.sheets { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 30px 24px }
+.sheets.small { grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)) }
+.sheets li { position: relative; min-width: 0 }
+.sheets li[draggable] { cursor: grab }
+.sheets .held { opacity: .35 }
+.sheets .before::before, .sheets .after::before { content: ''; position: absolute; top: 0; bottom: 0; width: 4px; background: var(--tint) }
+.sheets .before::before { left: -14px }
+.sheets .after::before { right: -14px }
+.sheet { height: 220px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px }
+.sheet img { max-width: 100%; max-height: 100%; background: var(--white); box-shadow: 0 1px 8px #14204a33; transition: transform .2s }
+.sheet .blank { width: auto; height: 100% }
+.sheets .name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 16px; line-height: 1.250; text-align: center }
+.sheets small { display: block; text-align: center }
+.sheets.large { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); align-items: end }
+.sheets.large li { display: flex; flex-direction: column; align-items: center }
+.corners { position: relative; margin: 14px 0; max-width: 100%; touch-action: none; user-select: none }
+.corners img { display: block; max-width: 100%; max-height: 420px }
+.corners svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
+.corners polygon { fill: #24409e26; stroke: var(--tint); stroke-width: 2; vector-effect: non-scaling-stroke }
+.corners button { position: absolute; width: 36px; height: 36px; padding: 0; translate: -50% -50%; border: 0; border-radius: 50%; background: none; cursor: grab }
+.corners button::after { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: var(--white); border: 3px solid var(--tint) }
+.acts { display: flex; justify-content: center; margin-top: 4px }
+.mini { width: 40px; height: 40px; padding: 10px; border: 0; border-radius: 4px; background: none; color: var(--deep) }
+.mini:hover:enabled { background: var(--white) }
+.mini svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+
+
+/* Redaction */
+.redactor fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 0; padding: 12px 16px 14px; border: 1.500px solid var(--rule); border-radius: 10px; background: var(--white) }
+.redactor legend { padding: 0 6px; font-weight: 700; font-size: 16px }
+.redactor label { display: flex; align-items: center; gap: 8px; font-size: 16px }
+.redactor label small { display: block; font-size: 12px; line-height: 1.100 }
+.redactor .find { min-height: 40px; padding: 2px 18px 0; border: 0; border-radius: 6px; background: var(--tint); color: var(--white); font-weight: 700 }
+.redactor .toolbar { flex-wrap: wrap; align-items: center }
+.page.draw { cursor: crosshair; touch-action: none; user-select: none }
+.page .hide { position: absolute; padding: 0; border: 1.500px solid #ffb02e; background: #000d }
+.page .hide span { position: absolute; top: -11px; right: -11px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: var(--stamp); color: var(--white); font-size: 15px; line-height: 1; cursor: pointer }
+
+/* Application kit */
+.kit li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 10px; padding: 10px 14px; border: 1.500px solid var(--rule); border-radius: 10px; background: var(--white) }
+.kit li > span { flex: 1; min-width: 160px; overflow-wrap: anywhere }
+.kit li small { display: block }
+.kit select { height: 40px; padding: 0 8px; border: 1.500px solid #7d8bb8; border-radius: 4px; background: var(--white); font: inherit; font-size: 16px }
