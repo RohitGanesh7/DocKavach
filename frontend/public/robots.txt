@@ -5,4 +5,4 @@ Disallow: /admin
 Disallow: /account
 Disallow: /dashboard
 
-Sitemap: /sitemap.xml
+Sitemap: https://doc-kavach.vercel.app/sitemap.xml
