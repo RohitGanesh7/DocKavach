@@ -9,7 +9,7 @@ export function Shell({ current, server, children }: { current: string; server: 
   const [open, setOpen] = useState(false)
   const { user } = useAuth()
   useEffect(() => setOpen(false), [current])
-  const link = (to: string, label: string) => <a href={`/${to}`} aria-current={current === to ? 'page' : undefined}>{label}</a>
+  const link = (to: string, label: string) => <a href={`#/${to}`} aria-current={current === to ? 'page' : undefined}>{label}</a>
 
   return <div className="app">
     <header className="side">
@@ -19,11 +19,11 @@ export function Shell({ current, server, children }: { current: string; server: 
         <div className="main-links">{link('dashboard', 'Dashboard')}{link('chat', 'Chat')}{user?.role === 'admin' && link('admin', 'Admin')}</div>
         {CATEGORIES.map(c => <details key={c.name} open={c.tools.some(t => t.id === current) || undefined}>
           <summary>{c.name}<small>{c.tools.length}</small></summary>
-          {c.tools.map(t => <a key={t.id} href={`/${t.id}`} aria-current={current === t.id ? 'page' : undefined}>{t.name}</a>)}
+          {c.tools.map(t => <a key={t.id} href={`#/${t.id}`} aria-current={current === t.id ? 'page' : undefined}>{t.name}</a>)}
         </details>)}
       </nav>
       {user && <div className={open ? 'who open' : 'who'}>
-        <a href="/account" aria-current={current === 'account' ? 'page' : undefined}><b aria-hidden="true">{user.name[0].toUpperCase()}</b><span>{user.name}<small>My account</small></span></a>
+        <a href="#/account" aria-current={current === 'account' ? 'page' : undefined}><b aria-hidden="true">{user.name[0].toUpperCase()}</b><span>{user.name}<small>My account</small></span></a>
         <button onClick={signOut}>Sign out</button>
       </div>}
       <p className={server ? 'state on' : 'state'}><i />{server === undefined ? 'Checking the server' : server ? `Server connected${server.ai ? ', AI on' : ''}` : 'On-device tools only'}</p>

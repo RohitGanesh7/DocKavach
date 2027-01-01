@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, signedOut, useAuth } from '../lib/auth'
 import { agentName, EVENTS, when } from '../lib/format'
-import { navigate } from '../lib/nav'
 
 type Data = { history: { kind: string; ip: string; agent: string; at: number }[]; sessions: { agent: string; ip: string; seen: number; here: boolean }[] }
 
@@ -26,7 +25,7 @@ export function Account() {
   const remove = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const body = Object.fromEntries(new FormData(e.currentTarget))
-    if (confirm('Delete your account and its history? This cannot be undone.') && await act('delete', '/api/account/delete', body, 'Deleted.')) { navigate(''); signedOut() }
+    if (confirm('Delete your account and its history? This cannot be undone.') && await act('delete', '/api/account/delete', body, 'Deleted.')) { location.hash = ''; signedOut() }
   }
 
   return <main className="dash">

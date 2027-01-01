@@ -43,7 +43,7 @@ function useSort<T>(list: T[], set: (l: T[]) => void, on: boolean) {
 
 const Btn = ({ label, d, ...p }: { label: string; d: string } & React.ButtonHTMLAttributes<HTMLButtonElement>) =>
   <button type="button" className="mini" aria-label={label} title={label} {...p}><svg viewBox="0 0 20 20" aria-hidden="true"><path d={d} /></svg></button>
-const LEFT = 'm12 4-6 6 6 6', RIGHT = 'm8 4 6 6-6 6', CROSS = 'm5 5 10 10M15 5 5 15', TURN = 'M15.500 11.500a5.500 5.500 0 1 1-2-5.500L16 8m0-5v5h-5'
+const LEFT = 'm12 4-6 6 6 6', RIGHT = 'm8 4 6 6-6 6', BACK = 'M4.500 11.500a5.500 5.500 0 1 0 2-5.500L4 8m0-5v5h5', CROSS = 'm5 5 10 10M15 5 5 15', TURN = 'M15.500 11.500a5.500 5.500 0 1 1-2-5.500L16 8m0-5v5h-5'
 
 export function Files({ items, sortable, set, locked, preview }: { items: Item[]; sortable: boolean; set(i: Item[]): void; locked: boolean; preview?(f: File): React.ReactNode }) {
   const drag = useSort(items, set, sortable && items.length > 1 && !locked && !preview)
@@ -62,10 +62,11 @@ function Sheet({ file }: { file: File }) {
   return <div className="sheet">{src ? <img src={src} alt="" draggable={false} /> : <div className="blank"><b>{ext(file.name)}</b></div>}</div>
 }
 
-export function Pages({ file, pages, set, fail, locked }: { file: File; pages: PageRef[]; set(p: PageRef[]): void; fail(m: string): void; locked: boolean }) {
+export function Pages({ file, pages, set, fail, locked, mode }: { mode?: boolean | 'delete' | 'turn'; file: File; pages: PageRef[]; set(p: PageRef[]): void; fail(m: string): void; locked: boolean }) {
   const [thumbs, setThumbs] = useState<string[]>([])
   const [total, setTotal] = useState(0)
-  const drag = useSort(pages, set, !locked)
+  const drag = useSort(pages, set, !locked && mode === true)
+  const all = (turn: number) => set(pages.map(p => ({ ...p, turn: (p.turn + turn) % 360 })))
   useEffect(() => {
     let live = true
     const urls: string[] = []
@@ -87,16 +88,18 @@ export function Pages({ file, pages, set, fail, locked }: { file: File; pages: P
   if (!total) return null
   return <>
     <div className="tray sub"><p>Keeping {pages.length} of {plural(total, 'page')}</p>
-      <span><button className="quiet" disabled={locked} onClick={() => set(pages.map(p => ({ ...p, turn: (p.turn + 90) % 360 })))}>Turn all</button>
+      <span>{mode === 'turn' && <button className="quiet" disabled={locked} onClick={() => all(270)}>Turn all left</button>}
+        {mode !== 'delete' && <button className="quiet" disabled={locked} onClick={() => all(90)}>{mode === 'turn' ? 'Turn all right' : 'Turn all'}</button>}
         <button className="quiet" disabled={locked} onClick={reset}>Start over</button></span></div>
     <ol className="sheets small">{pages.map((p, i) => <li key={p.index} {...drag(i)}>
       <div className="sheet">{thumbs[p.index] ? <img src={thumbs[p.index]} alt="" draggable={false} style={{ transform: `rotate(${p.turn}deg)${p.turn % 180 ? ' scale(.75)' : ''}` }} /> : <div className="blank" />}</div>
       <span className="name">Page {p.index + 1}</span>
       <div className="acts">
-        <Btn label={`Move page ${p.index + 1} earlier`} d={LEFT} disabled={locked || i === 0} onClick={() => set(move(pages, i, i - 1))} />
-        <Btn label={`Move page ${p.index + 1} later`} d={RIGHT} disabled={locked || i === pages.length - 1} onClick={() => set(move(pages, i, i + 1))} />
-        <Btn label={`Turn page ${p.index + 1}`} d={TURN} disabled={locked} onClick={() => set(pages.map(x => x === p ? { ...p, turn: (p.turn + 90) % 360 } : x))} />
-        <Btn label={`Delete page ${p.index + 1}`} d={CROSS} disabled={locked} onClick={() => set(pages.filter(x => x !== p))} />
+        {mode === true && <><Btn label={`Move page ${p.index + 1} earlier`} d={LEFT} disabled={locked || i === 0} onClick={() => set(move(pages, i, i - 1))} />
+          <Btn label={`Move page ${p.index + 1} later`} d={RIGHT} disabled={locked || i === pages.length - 1} onClick={() => set(move(pages, i, i + 1))} /></>}
+        {mode === 'turn' && <Btn label={`Turn page ${p.index + 1} left`} d={BACK} disabled={locked} onClick={() => set(pages.map(x => x === p ? { ...p, turn: (p.turn + 270) % 360 } : x))} />}
+        {mode !== 'delete' && <Btn label={`Turn page ${p.index + 1}`} d={TURN} disabled={locked} onClick={() => set(pages.map(x => x === p ? { ...p, turn: (p.turn + 90) % 360 } : x))} />}
+        {mode !== 'turn' && <Btn label={`Delete page ${p.index + 1}`} d={CROSS} disabled={locked} onClick={() => set(pages.filter(x => x !== p))} />}
       </div></li>)}</ol>
   </>
 }

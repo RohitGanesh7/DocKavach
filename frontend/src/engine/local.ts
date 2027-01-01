@@ -29,7 +29,7 @@ export async function open(file: File) {
 export async function view(file: File, password?: string) {
   try {
     return await pdfjs.getDocument({
-      worker, data: await file.arrayBuffer(), password, cMapUrl: assets + 'cmaps/', cMapPacked: true,
+      worker, data: await file.arrayBuffer(), password, fontExtraProperties: true, cMapUrl: assets + 'cmaps/', cMapPacked: true,
       standardFontDataUrl: assets + 'standard_fonts/', wasmUrl: assets + 'wasm/',
     }).promise
   } catch (e) {
@@ -42,7 +42,7 @@ export async function view(file: File, password?: string) {
 export const toBlob = (c: HTMLCanvasElement, type: string, q?: number) =>
   new Promise<Blob>((ok, no) => c.toBlob(b => (b ? ok(b) : no(new Error('This image is too large for the browser to save.'))), type, q))
 
-export async function renderPage(doc: pdfjs.PDFDocumentProxy, n: number, fit: { width?: number; scale?: number }, type = 'image/jpeg') {
+export async function paint(doc: pdfjs.PDFDocumentProxy, n: number, fit: { width?: number; scale?: number }) {
   const page = await doc.getPage(n)
   const scale = fit.scale ?? fit.width! / page.getViewport({ scale: 1 }).width
   const viewport = page.getViewport({ scale })
@@ -51,8 +51,10 @@ export async function renderPage(doc: pdfjs.PDFDocumentProxy, n: number, fit: { 
   canvas.height = Math.ceil(viewport.height)
   await page.render({ canvas, viewport }).promise
   page.cleanup()
-  return toBlob(canvas, type, 0.9)
+  return canvas
 }
+export const renderPage = async (doc: pdfjs.PDFDocumentProxy, n: number, fit: { width?: number; scale?: number }, type = 'image/jpeg') =>
+  toBlob(await paint(doc, n, fit), type, 0.9)
 
 export async function merge(files: File[], say: Progress): Promise<Output[]> {
   const out = await PDFDocument.create()
@@ -64,7 +66,7 @@ export async function merge(files: File[], say: Progress): Promise<Output[]> {
   return [{ name: 'merged.pdf', blob: pdfBlob(await out.save()) }]
 }
 
-export async function arrange(file: File, pages: PageRef[]): Promise<Output[]> {
+export async function arrange(file: File, pages: PageRef[], tag = 'pages'): Promise<Output[]> {
   if (!pages.length) throw new Error('Keep at least one page.')
   const src = await open(file)
   const out = await PDFDocument.create()
@@ -73,7 +75,7 @@ export async function arrange(file: File, pages: PageRef[]): Promise<Output[]> {
     p.setRotation(degrees((p.getRotation().angle + pages[i].turn) % 360))
     out.addPage(p)
   })
-  return [{ name: `${stem(file.name)}-pages.pdf`, blob: pdfBlob(await out.save()) }]
+  return [{ name: `${stem(file.name)}-${tag}.pdf`, blob: pdfBlob(await out.save()) }]
 }
 
 export async function imagesToPdf(files: File[], paper: string, say: Progress): Promise<Output[]> {
@@ -102,12 +104,13 @@ export async function imagesToPdf(files: File[], paper: string, say: Progress): 
 
 export async function pdfToImages(file: File, type: string, dpi: number, say: Progress): Promise<Output[]> {
   const doc = await view(file)
-  const e = type === 'image/png' ? 'png' : 'jpg'
+  const e = type.slice(6).replace('jpeg', 'jpg')
   const items: Record<string, Uint8Array> = {}
   try {
     for (let n = 1; n <= doc.numPages; n++) {
       say(`Drawing page ${n} of ${doc.numPages}`)
       const blob = await renderPage(doc, n, { scale: dpi / 72 }, type)
+      if (blob.type !== type) throw new Error("This browser can't save that format. Choose JPG or PNG.")
       const name = `${stem(file.name)}-${String(n).padStart(String(doc.numPages).length, '0')}.${e}`
       if (doc.numPages === 1) return [{ name, blob }]
       items[name] = new Uint8Array(await blob.arrayBuffer())
@@ -170,20 +173,27 @@ export async function watermark(file: File, text: string, strength: number, layo
   return [{ name: `${stem(file.name)}-watermarked.pdf`, blob: pdfBlob(await pdf.save()) }]
 }
 
-export async function numberPages(file: File, format: string, side: string, start: number): Promise<Output[]> {
+export async function numberPages(file: File, format: string, position: string, start: number): Promise<Output[]> {
   if (!Number.isInteger(start) || start < 0) throw new Error('The first number must be 0 or higher.')
+  const [edge, side] = position.split('-')
   const pdf = await open(file)
   const font: PDFFont = await pdf.embedFont(StandardFonts.Helvetica)
   const pages = pdf.getPages()
   pages.forEach((page, i) => {
     const n = start + i
     const text = format === 'of' ? `${n} of ${start + pages.length - 1}` : format === 'page' ? `Page ${n}` : `${n}`
-    const { width } = seen(page)
+    const { width, height } = seen(page)
     const w = font.widthOfTextAtSize(text, 10)
     const cx = side === 'left' ? 36 + w / 2 : side === 'right' ? width - 36 - w / 2 : width / 2
-    page.drawText(text, { ...place(page, cx, 26, w, 8), size: 10, font })
+    page.drawText(text, { ...place(page, cx, edge === 'top' ? height - 26 : 26, w, 8), size: 10, font })
   })
   return [{ name: `${stem(file.name)}-numbered.pdf`, blob: pdfBlob(await pdf.save()) }]
+}
+
+export async function turnAll(file: File, turn: number): Promise<Output[]> {
+  const pdf = await open(file)
+  for (const p of pdf.getPages()) p.setRotation(degrees((p.getRotation().angle + turn) % 360))
+  return [{ name: `${stem(file.name)}-rotated.pdf`, blob: pdfBlob(await pdf.save()) }]
 }
 
 let wasm: Promise<ArrayBuffer> | undefined

@@ -8,7 +8,6 @@ import { Editor } from '../components/Editor'
 import { Files, Pages, type Item } from '../components/FileList'
 import { Icon } from '../components/Icon'
 import { Kit } from '../components/Kit'
-import { Rating } from '../components/Rating'
 import { Redactor } from '../components/Redactor'
 import { Result } from '../components/Result'
 import type { Item as Mark } from '../lib/items'
@@ -64,10 +63,11 @@ export function ToolPage({ tool, initial, server, go }: { tool: Tool; initial: F
     if (abort.current === c) setBusy('')
   }
 
-  const fields = (tool.fields ?? []).map(f => f.key === 'option' && tool.id === 'ocr' ? { ...f, options: languageOptions(server ?? null) } : f)
+  const fields = (tool.fields ?? []).filter(f => !f.when || f.when[1].includes(values[f.when[0]])).map(f => f.key === 'option' && tool.id === 'ocr' ? { ...f, options: languageOptions(server ?? null) } : f)
   const offline = tool.where === 'server' && (server === null || (!!tool.ai && server?.ai === false))
   const ready = tool.noFile || items.length > 0
   const short = !tool.noFile && items.length < (tool.min ?? 1)
+  const long = items.length > (tool.max ?? Infinity)
   const before = items.reduce((n, i) => n + i.file.size, 0)
 
   const step = done.length ? 3 : ready ? 2 : 1
@@ -78,7 +78,7 @@ export function ToolPage({ tool, initial, server, go }: { tool: Tool; initial: F
   return <main className={`studio ${tool.where}`}>
     <header className="page-head">
       <Icon id={tool.id} />
-      <div><p className="crumb"><a href="/dashboard">Dashboard</a> / {categoryOf(tool)}</p><h1 tabIndex={-1}>{tool.name}</h1><p>{tool.blurb}</p></div>
+      <div><p className="crumb"><a href="#/dashboard">Dashboard</a> / {categoryOf(tool)}</p><h1 tabIndex={-1}>{tool.name}</h1><p>{tool.blurb}</p></div>
       <ol className="steps" aria-label="Progress">{[tool.noFile ? 'Details' : 'Add file', tool.noFile ? 'Check' : 'Options', 'Download'].map((s, i) =>
         <li key={s} className={i + 1 < step ? 'past' : ''} aria-current={i + 1 === step ? 'step' : undefined}><b>{i + 1}</b>{s}</li>)}</ol>
     </header>
@@ -98,10 +98,11 @@ export function ToolPage({ tool, initial, server, go }: { tool: Tool; initial: F
               <button className="quiet" disabled={!!busy} onClick={() => input.current!.click()}>{tool.many ? 'Add more files' : 'Choose a different file'}</button></div>
             {tool.editor === 'kit' ? <Kit items={items} setItems={i => change(() => setItems(i))} roles={fills} setRoles={r => change(() => setFills(r))} locked={!!busy} />
               : tool.editor === 'redact' ? <Redactor key={items[0].key} file={items[0].file} items={marks} setItems={m => change(() => setMarks(m))} locked={!!busy} fail={setError} />
-              : tool.editor ? <Editor key={items[0].key} file={items[0].file} bulk={tool.editor === 'bulk'} items={marks} setItems={m => change(() => setMarks(m))} fills={fills} setFills={f => change(() => setFills(f))} locked={!!busy} fail={setError} />
+              : tool.editor ? <Editor key={items[0].key} file={items[0].file} mode={tool.editor} items={marks} setItems={m => change(() => setMarks(m))} fills={fills} setFills={f => change(() => setFills(f))} locked={!!busy} fail={setError} />
               : tool.pages
-              ? <Pages key={items[0].key} file={items[0].file} pages={pages} set={p => change(() => setPages(p))} fail={setError} locked={!!busy} />
+              ? <Pages key={items[0].key} mode={tool.pages} file={items[0].file} pages={pages} set={p => change(() => setPages(p))} fail={setError} locked={!!busy} />
               : <>
+              {tool.tip && <p className="hint">{tool.tip}</p>}
               {tool.corners && <p className="hint">Drag the four dots on each photo to the corners of the paper.</p>}
               <Files items={items} sortable={!!tool.many && tool.sortable !== false} set={i => change(() => setItems(i))} locked={!!busy}
                 preview={tool.corners ? f => <Corners file={f} quad={quads.get(f)} locked={!!busy} set={q => change(() => setQuads(m => new Map(m).set(f, q)))} /> : undefined} />
@@ -122,13 +123,13 @@ export function ToolPage({ tool, initial, server, go }: { tool: Tool; initial: F
           {fields.length > 0 && <h2>Options</h2>}
           {fields.map(f => <Control key={f.key} f={f} value={values[f.key]} set={v => change(() => setValues({ ...values, [f.key]: v }))} />)}
           {items.length > 0 && short && <p className="hint">Add at least {tool.min} files.</p>}
-          {(tool.noFile || !done.length) && <button className="primary" disabled={!!busy || short || offline || (tool.pages && !pages.length)}>{tool.action}</button>}
+          {long && <p className="hint">Keep only {tool.max} files.</p>}
+          {(tool.noFile || !done.length) && <button className="primary" disabled={!!busy || short || long || offline || (tool.pages && !pages.length)}>{tool.action}</button>}
           {busy && tool.where === 'server' && <button type="button" className="quiet" onClick={() => { abort.current?.abort(); setBusy('') }}>Cancel</button>}
           <p className="status" role="status">{busy && <><i className="spin" />{busy}</>}</p>
           {error && <p className="error" role="alert">{error}</p>}
         </form>}
         {done.length > 0 && <Result outs={done} before={before} compare={['compress', 'shrink-images', 'target-size'].includes(tool.id)} head={result} tool={tool} go={go} />}
-        <Rating toolId={tool.id} />
       </aside>
     </div>
 

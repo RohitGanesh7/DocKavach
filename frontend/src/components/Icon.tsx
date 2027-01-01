@@ -1,6 +1,16 @@
 // One sheet of paper, marked differently for each job.
 const sheet = 'M9 5h15l7 7v23H9z'
 const marks: Record<string, React.ReactNode> = {
+  'delete-pages': <><path className="fill" d={sheet} /><path d="m15 17 10 10m0-10L15 27" /></>,
+  rotate: <><path className="fill" d="M11 16h18v19H11z" /><path d="M9 12c4-9 18-9 22 0M31 4v8h-8" /></>,
+  annotate: <><path d={sheet} /><path className="fill" d="M13 13h14v6H13z" /><path d="M13 29c3-7 5 3 8-2s4-1 6-3" /></>,
+  'replace-text': <><path d={sheet} /><path strokeDasharray="3 3" d="M13 14h14v8H13z" /><path className="fill" d="M13 26h14v6H13z" /></>,
+  'fill-form': <><path d={sheet} /><path className="fill" d="M13 15h14v6H13zM13 26h14v6H13z" /><path d="M16 16v4" /></>,
+  'pdf-text': <><path className="fill" d={sheet} /><path d="M14 14h12M20 14v16m-3 0h6" /></>,
+  compare: <><path d="M5 6h13v28H5z" /><path className="fill" d="M22 6h13v28H22z" /><path d="M8 14h7M8 20h7M25 14h7m-7 12h7" /></>,
+  'privacy-check': <><path d={sheet} /><circle className="fill" cx="19" cy="21" r="7" /><path d="m24 26 6 6" /></>,
+  'share-safe': <><path className="fill" d="M20 4 6 10v10c0 9 6 14 14 17 8-3 14-8 14-17V10z" /><path d="m14 20 5 5 8-9" /></>,
+  batch: <><path d="M15 4h18v22M11 9h18v22" /><path className="fill" d="M6 14h18v22H6z" /><path d="m11 25 3 3 6-7" /></>,
   merge: <><path d="M5 9h12l5 5v17H5z" /><path className="fill" d="M18 9h11l6 6v20H18z" /><path d="M29 9v6h6" /></>,
   pages: <><path className="fill" d="M4 10h13v19H4z" /><path d="M23 10h13v19H23zM12 34h15m-4-4 4 4-4 4" /></>,
   'images-to-pdf': <><path className="fill" d={sheet} /><path d="m9 30 7-9 5 6 3-4 7 8" /><circle cx="16" cy="13" r="2" /></>,

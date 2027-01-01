@@ -8,7 +8,7 @@ services:
     networks: [public, private]
     depends_on: [api]
     read_only: true
-    tmpfs: ["/tmp", "/src/node_modules/.vite-temp:uid=1000,gid=1000"]
+    tmpfs: ["/tmp"]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     restart: unless-stopped

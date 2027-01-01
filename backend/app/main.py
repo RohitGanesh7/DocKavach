@@ -6,7 +6,7 @@ import shutil
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from .api import admin, assistant, auth, jobs as job_routes, ratings
+from .api import admin, assistant, auth, jobs as job_routes
 from .core import config, db, security
 from .services import jobs as store
 
@@ -14,9 +14,8 @@ from .services import jobs as store
 @contextlib.asynccontextmanager
 async def lifespan(_: FastAPI):
     shutil.rmtree(config.JOB_ROOT, ignore_errors=True)  # nothing survives a restart
-    config.JOB_ROOT.mkdir(parents=True, mode=0o700, exist_ok=True)
+    config.JOB_ROOT.mkdir(parents=True, mode=0o700)
     db.init()
-    security.bootstrap_admin()
     sweeper = asyncio.create_task(store.janitor())
     yield
     sweeper.cancel()
@@ -29,7 +28,6 @@ app.include_router(job_routes.router)
 app.include_router(assistant.router)
 app.include_router(auth.router)
 app.include_router(admin.router)
-app.include_router(ratings.router)
 
 
 @app.middleware("http")

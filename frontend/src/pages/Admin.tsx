@@ -8,7 +8,7 @@ type Person = { id: number; name: string; email: string; role: string; disabled:
 type Entry = { id: number; kind: string; email: string; name: string | null; ip: string; agent: string; at: number }
 type Data = {
   totals: { users: number; online: number; logins: number; failed: number; tasks: number }
-  days: { at: number; logins: number; failed: number }[]; users: Person[]; events: Entry[]; tools: { tool: string; n: number }[]; ratings?: { tool: string; avg: number; n: number }[]
+  days: { at: number; logins: number; failed: number }[]; users: Person[]; events: Entry[]; tools: { tool: string; n: number }[]
 }
 
 export function Admin() {
@@ -63,11 +63,6 @@ export function Admin() {
           <h2>Most used tools</h2>
           {data.tools.length === 0 ? <p className="fine">No tasks finished yet.</p>
             : <ul className="ranking">{data.tools.map(t => <li key={t.tool}><span>{TOOLS.find(x => x.id === t.tool)?.name ?? t.tool}</span><b>{t.n}</b><i style={{ width: `${t.n / most * 100}%` }} /></li>)}</ul>}
-        </section>
-        <section className="card">
-          <h2>Top rated tools</h2>
-          {!data.ratings?.length ? <p className="fine">No ratings yet.</p>
-            : <ul className="ranking">{data.ratings.map(r => <li key={r.tool}><span>{TOOLS.find(x => x.id === r.tool)?.name ?? r.tool}</span><b>{r.avg.toFixed(1)} ★ ({r.n})</b><i style={{ width: `${r.avg / 5 * 100}%` }} /></li>)}</ul>}
         </section>
       </div>
       <section className="card">

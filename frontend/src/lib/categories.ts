@@ -2,11 +2,11 @@ import { TOOLS, type Tool } from '../engine/registry'
 
 const GROUPS: [string, string[]][] = [
   ['IDs and applications', ['safe-id', 'kit']],
-  ['Organise', ['merge', 'split', 'pages', 'crop', 'compress', 'numbers']],
-  ['Edit and sign', ['edit', 'watermark', 'flatten', 'bulk', 'invoice']],
-  ['Protect', ['redact', 'clean', 'protect', 'unlock']],
+  ['Organise', ['merge', 'split', 'pages', 'delete-pages', 'rotate', 'crop', 'compress', 'numbers', 'batch', 'compare']],
+  ['Edit and sign', ['edit', 'replace-text', 'annotate', 'fill-form', 'watermark', 'flatten', 'bulk', 'invoice']],
+  ['Protect', ['share-safe', 'privacy-check', 'redact', 'clean', 'protect', 'unlock']],
   ['Images and scans', ['scan', 'images-to-pdf', 'pdf-to-images', 'heic', 'shrink-images', 'target-size', 'ocr']],
-  ['Convert', ['to-word', 'to-excel', 'to-slides', 'office', 'html']],
+  ['Convert', ['pdf-text', 'to-word', 'to-excel', 'to-slides', 'office', 'html']],
   ['AI', ['ai-explain', 'ai-chat', 'ai-summary', 'ai-translate', 'ai-extract']],
 ]
 

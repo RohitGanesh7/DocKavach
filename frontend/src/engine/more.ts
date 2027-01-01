@@ -5,21 +5,38 @@ import { stem, size, type Output } from '../lib/files'
 import { draw, open, pdfBlob, toBlob, whiten, type Progress } from './local'
 import { isConvex, type Quad } from '../lib/quad'
 
-export async function split(file: File, every: number, say: Progress): Promise<Output[]> {
+/** "1-3, 5, 8-" becomes one list of page numbers (from 0) for each part. */
+export function parseRanges(text: string, total: number) {
+  const parts = text.split(/[,;]/).map(p => p.trim()).filter(Boolean)
+  if (!parts.length) throw new Error('Write the pages to cut out, such as 1-3, 4, 5-8.')
+  return parts.map(p => {
+    const m = /^(\d+)(?:\s*(-|–|to)\s*(\d*))?$/.exec(p)
+    const from = m ? +m[1] : 0, to = m ? (m[2] ? +(m[3] || total) : from) : 0
+    if (!(from >= 1 && to >= from && to <= total)) throw new Error(`"${p}" isn't a page range in this PDF, which has ${total} page${total === 1 ? '' : 's'}.`)
+    return Array.from({ length: to - from + 1 }, (_, i) => from - 1 + i)
+  })
+}
+
+export async function split(file: File, how: string, every: number, ranges: string, say: Progress): Promise<Output[]> {
   const src = await open(file)
   const total = src.getPageCount()
-  if (!Number.isInteger(every) || every < 1) throw new Error('Pages per file must be 1 or more.')
-  if (every >= total) throw new Error(`This PDF has ${total} page${total === 1 ? '' : 's'}, so there is nothing to split. Choose a smaller number.`)
-  const parts: Record<string, Uint8Array> = {}
-  const width = String(Math.ceil(total / every)).length
-  for (let from = 0, n = 1; from < total; from += every, n++) {
-    say(`Making part ${n} of ${Math.ceil(total / every)}`)
-    const out = await PDFDocument.create()
-    const index = Array.from({ length: Math.min(every, total - from) }, (_, i) => from + i)
-    for (const p of await out.copyPages(src, index)) out.addPage(p)
-    parts[`${stem(file.name)}-part-${String(n).padStart(width, '0')}.pdf`] = await out.save()
+  let groups: number[][]
+  if (how === 'ranges') groups = parseRanges(ranges, total)
+  else {
+    if (!Number.isInteger(every) || every < 1) throw new Error('Pages per file must be 1 or more.')
+    if (every >= total) throw new Error(`This PDF has ${total} page${total === 1 ? '' : 's'}, so there is nothing to split. Choose a smaller number.`)
+    groups = Array.from({ length: Math.ceil(total / every) }, (_, n) => Array.from({ length: Math.min(every, total - n * every) }, (_, i) => n * every + i))
   }
-  return [{ name: `${stem(file.name)}-split.zip`, note: `${Object.keys(parts).length} files.`,
+  const parts: Record<string, Uint8Array> = {}
+  const width = String(groups.length).length
+  for (const [n, index] of groups.entries()) {
+    say(`Making part ${n + 1} of ${groups.length}`)
+    const out = await PDFDocument.create()
+    for (const p of await out.copyPages(src, index)) out.addPage(p)
+    parts[`${stem(file.name)}-part-${String(n + 1).padStart(width, '0')}.pdf`] = await out.save()
+  }
+  if (groups.length === 1) return [{ name: `${stem(file.name)}-part.pdf`, blob: pdfBlob(Object.values(parts)[0]) }]
+  return [{ name: `${stem(file.name)}-split.zip`, note: `${groups.length} files.`,
     blob: new Blob([zipSync(parts, { level: 0 }) as BlobPart], { type: 'application/zip' }) }]
 }
 

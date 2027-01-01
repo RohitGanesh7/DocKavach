@@ -7,12 +7,13 @@ import { runOnServer, type Health } from './server'
 export type Values = Record<string, string>
 export type Field = {
   key: string; label: string; type: 'select' | 'text' | 'password' | 'number' | 'range' | 'textarea' | 'date' | 'csv'
+  optional?: boolean; when?: [string, string[]]
   value: string; options?: [string, string][]; min?: number; max?: number; hint?: string
 }
 export type Context = { say: Progress; signal: AbortSignal; pages: PageRef[]; quads: Map<File, Quad>; items: Item[]; fills: Record<string, string | boolean> }
 export type Tool = {
   id: string; name: string; blurb: string; action: string; where: 'device' | 'server'
-  accept: string[]; many?: boolean; min?: number; pages?: boolean; corners?: boolean; sortable?: boolean; editor?: 'edit' | 'bulk' | 'redact' | 'kit'; noFile?: boolean; ai?: boolean; group?: 'ai'; preload?: () => void
+  accept: string[]; many?: boolean; min?: number; max?: number; pages?: boolean | 'delete' | 'turn'; tip?: string; corners?: boolean; sortable?: boolean; editor?: 'edit' | 'annotate' | 'replace' | 'form' | 'bulk' | 'redact' | 'kit'; noFile?: boolean; ai?: boolean; group?: 'ai'; preload?: () => void
   fields?: Field[]; run(files: File[], v: Values, c: Context): Promise<Output[]>
 }
 
@@ -22,6 +23,9 @@ const more = () => import('./more')
 const editing = () => import('./edit')
 const redacting = () => import('./redact')
 const kitting = () => import('./kit')
+const texting = () => import('./text')
+const privacy = () => import('./privacy')
+const unlockable = () => local().then(l => l.loadQpdf()).catch(() => {})
 const warm = () => editing().catch(() => {})
 
 export const TOOLS: Tool[] = [
@@ -29,12 +33,12 @@ export const TOOLS: Tool[] = [
     run: async (f, _, c) => (await local()).merge(f, c.say) },
   { id: 'pages', name: 'Sort pages', blurb: 'Reorder, turn, split out or delete', action: 'Save pages', where: 'device', accept: PDF, pages: true,
     run: async (f, _, c) => (await local()).arrange(f[0], c.pages) },
-  { id: 'images-to-pdf', name: 'Images to PDF', blurb: 'Turn photos and scans into a PDF', action: 'Create PDF', where: 'device', accept: IMG, many: true,
+  { id: 'images-to-pdf', name: 'Images to PDF', blurb: 'JPG, PNG and WebP into one PDF', action: 'Create PDF', where: 'device', accept: IMG, many: true,
     fields: [{ key: 'paper', label: 'Page size', type: 'select', value: 'a4', options: [['a4', 'A4 with a margin'], ['fit', 'Same shape as the image']] }],
     run: async (f, v, c) => (await local()).imagesToPdf(f, v.paper, c.say) },
-  { id: 'pdf-to-images', name: 'PDF to images', blurb: 'Save every page as JPG or PNG', action: 'Save images', where: 'device', accept: PDF,
+  { id: 'pdf-to-images', name: 'PDF to images', blurb: 'Save every page as JPG, PNG or WebP', action: 'Save images', where: 'device', accept: PDF,
     fields: [
-      { key: 'type', label: 'Format', type: 'select', value: 'image/jpeg', options: [['image/jpeg', 'JPG'], ['image/png', 'PNG']] },
+      { key: 'type', label: 'Format', type: 'select', value: 'image/jpeg', options: [['image/jpeg', 'JPG'], ['image/png', 'PNG'], ['image/webp', 'WebP']] },
       { key: 'dpi', label: 'Quality', type: 'select', value: '150', options: [['96', 'Screen'], ['150', 'Good'], ['300', 'Print']] }],
     run: async (f, v, c) => (await local()).pdfToImages(f[0], v.type, +v.dpi, c.say) },
   { id: 'protect', name: 'Add password', blurb: 'Lock a PDF with AES-256', action: 'Lock PDF', where: 'device', accept: PDF,
@@ -53,10 +57,10 @@ export const TOOLS: Tool[] = [
       { key: 'layout', label: 'Layout', type: 'select', value: 'once', options: [['once', 'Once, across the page'], ['tile', 'Repeated']] },
       { key: 'strength', label: 'Strength', type: 'range', value: '20', min: 5, max: 60 }],
     run: async (f, v) => (await local()).watermark(f[0], v.text, +v.strength, v.layout) },
-  { id: 'numbers', name: 'Page numbers', blurb: 'Number the foot of every page', action: 'Add numbers', where: 'device', accept: PDF,
+  { id: 'numbers', name: 'Page numbers', blurb: 'Number pages at the top or bottom', action: 'Add numbers', where: 'device', accept: PDF,
     fields: [
       { key: 'format', label: 'Style', type: 'select', value: 'plain', options: [['plain', '1'], ['page', 'Page 1'], ['of', '1 of 12']] },
-      { key: 'side', label: 'Position', type: 'select', value: 'center', options: [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']] },
+      { key: 'side', label: 'Position', type: 'select', value: 'bottom-center', options: [['bottom-left', 'Bottom left'], ['bottom-center', 'Bottom centre'], ['bottom-right', 'Bottom right'], ['top-left', 'Top left'], ['top-center', 'Top centre'], ['top-right', 'Top right']] },
       { key: 'start', label: 'First number', type: 'number', value: '1', min: 0 }],
     run: async (f, v) => (await local()).numberPages(f[0], v.format, v.side, +v.start) },
   { id: 'shrink-images', sortable: false, name: 'Shrink images', blurb: 'Smaller files, location data removed', action: 'Shrink images', where: 'device', accept: IMG, many: true,
@@ -65,9 +69,12 @@ export const TOOLS: Tool[] = [
       { key: 'type', label: 'Format', type: 'select', value: 'image/jpeg', options: [['image/jpeg', 'JPG'], ['image/webp', 'WebP']] },
       { key: 'quality', label: 'Quality', type: 'range', value: '78', min: 40, max: 95 }],
     run: async (f, v, c) => (await local()).shrinkImages(f, +v.longest, +v.quality, v.type, c.say) },
-  { id: 'split', preload: () => more().catch(() => {}), name: 'Split PDF', blurb: 'Cut into files of a few pages each', action: 'Split PDF', where: 'device', accept: PDF,
-    fields: [{ key: 'every', label: 'Pages in each file', type: 'number', value: '1', min: 1 }],
-    run: async (f, v, c) => (await more()).split(f[0], +v.every, c.say) },
+  { id: 'split', preload: () => more().catch(() => {}), name: 'Split PDF', blurb: 'Cut by page ranges or every few pages', action: 'Split PDF', where: 'device', accept: PDF,
+    fields: [
+      { key: 'how', label: 'How to split', type: 'select', value: 'every', options: [['every', 'Every few pages'], ['ranges', 'By page ranges']] },
+      { key: 'every', label: 'Pages in each file', type: 'number', value: '1', min: 1, when: ['how', ['every']] },
+      { key: 'ranges', label: 'Page ranges', type: 'text', value: '', hint: 'For example 1-3, 4, 5-. Each range becomes one file.', when: ['how', ['ranges']] }],
+    run: async (f, v, c) => (await more()).split(f[0], v.how, +v.every, v.ranges, c.say) },
   { id: 'scan', preload: () => more().catch(() => {}), name: 'Scan to PDF', blurb: 'Straighten and clean up photos of paper', action: 'Create scan', where: 'device', accept: IMG, many: true, corners: true,
     fields: [{ key: 'look', label: 'Look', type: 'select', value: 'colour', options: [['colour', 'Colour, shadows removed'], ['gray', 'Greyscale'], ['bw', 'Black and white'], ['photo', 'Leave colours as they are']] }],
     run: async (f, v, c) => (await more()).scan(f, c.quads, v.look, c.say) },
@@ -77,7 +84,7 @@ export const TOOLS: Tool[] = [
   { id: 'target-size', preload: () => more().catch(() => {}), name: 'Resize to a file size', blurb: 'Get a photo under a portal\'s limit', action: 'Resize images', where: 'device', accept: IMG, many: true, sortable: false,
     fields: [{ key: 'kb', label: 'Largest size in KB', type: 'number', value: '200', min: 10 }],
     run: async (f, v, c) => (await more()).toTargetSize(f, +v.kb, c.say) },
-  { id: 'edit', name: 'Edit and sign', blurb: 'Fill forms, sign, add text and highlights', action: 'Save PDF', where: 'device', accept: PDF, editor: 'edit', preload: warm,
+  { id: 'edit', name: 'Edit and sign', blurb: 'Sign, fill forms, add text and ticks', action: 'Save PDF', where: 'device', accept: PDF, editor: 'edit', preload: warm,
     run: async (f, _, c) => (await editing()).editPdf(f[0], c.items, c.fills) },
   { id: 'safe-id', name: 'Safe ID copy', blurb: 'Mask numbers and stamp who the copy is for', action: 'Make safe copy', where: 'device', accept: ['pdf', ...IMG], editor: 'redact',
     preload: () => { redacting().catch(() => {}); local() },
@@ -99,6 +106,39 @@ export const TOOLS: Tool[] = [
       { key: 'smax', label: 'Signature largest size, KB', type: 'number', value: '20', min: 5 },
       { key: 'dmax', label: 'Documents PDF largest size, KB', type: 'number', value: '500', min: 20 }],
     run: async (f, v, c) => (await kitting()).kit(f, c.fills, v, c.say) },
+  { id: 'delete-pages', name: 'Delete pages', blurb: "Remove the pages you don't need", action: 'Save without them', where: 'device', accept: PDF, pages: 'delete',
+    run: async (f, _, c) => (await local()).arrange(f[0], c.pages, 'trimmed') },
+  { id: 'rotate', name: 'Rotate PDF', blurb: 'Turn pages left or right', action: 'Save PDF', where: 'device', accept: PDF, pages: 'turn',
+    run: async (f, _, c) => (await local()).arrange(f[0], c.pages, 'rotated') },
+  { id: 'annotate', name: 'Annotate PDF', blurb: 'Highlight, draw, add notes and shapes', action: 'Save PDF', where: 'device', accept: PDF, editor: 'annotate', preload: warm,
+    run: async (f, _, c) => (await editing()).editPdf(f[0], c.items, {}, 'annotated') },
+  { id: 'replace-text', name: 'Cover and replace text', blurb: 'Change a line, add text and pictures', action: 'Save PDF', where: 'device', accept: PDF, editor: 'replace', preload: () => { warm(); texting().catch(() => {}) },
+    run: async (f, _, c) => (await editing()).editPdf(f[0], c.items, {}, 'edited') },
+  { id: 'fill-form', name: 'Fill PDF form', blurb: 'Type into form fields and save', action: 'Save form', where: 'device', accept: PDF, editor: 'form', preload: () => { warm(); unlockable() },
+    fields: [{ key: 'fix', label: 'After filling', type: 'select', value: '', options: [['', 'Keep fields editable'], ['flatten', 'Flatten, so they cannot be changed']] }],
+    run: async (f, v, c) => (await editing()).editPdf(f[0], [], c.fills, 'filled', v.fix === 'flatten') },
+  { id: 'pdf-text', name: 'PDF to text', blurb: 'Copy it out as plain text or Markdown', action: 'Get the text', where: 'device', accept: PDF, preload: () => { texting().catch(() => {}) },
+    fields: [{ key: 'format', label: 'Format', type: 'select', value: 'txt', options: [['txt', 'Plain text'], ['md', 'Markdown']] }],
+    run: async (f, v, c) => (await texting()).pdfToText(f[0], v.format, c.say) },
+  { id: 'compare', name: 'Compare PDFs', blurb: 'See what changed between two versions', action: 'Compare', where: 'device', accept: PDF, many: true, min: 2, max: 2, preload: () => { texting().catch(() => {}) },
+    tip: 'Put the older version first and the newer one second.',
+    run: async (f, _, c) => (await texting()).compare(f, c.say) },
+  { id: 'privacy-check', name: 'Privacy check', blurb: 'See what a file gives away', action: 'Check files', where: 'device', accept: ['pdf', ...IMG], many: true, sortable: false, preload: () => { privacy().catch(() => {}) },
+    run: async (f, _, c) => (await privacy()).check(f, c.say) },
+  { id: 'share-safe', name: 'Share safely', blurb: 'Strip hidden details and lock, in one step', action: 'Make copy to share', where: 'device', accept: PDF, preload: () => { privacy().catch(() => {}); unlockable() },
+    fields: [
+      { key: 'pw', label: 'Password, if you want one', type: 'password', value: '', optional: true, hint: "At least 8 characters. It can't be recovered if you lose it." },
+      { key: 'again', label: 'Repeat password', type: 'password', value: '', optional: true }],
+    run: async (f, v, c) => (await privacy()).shareSafely(f[0], v.pw, v.again, c.say) },
+  { id: 'batch', name: 'Batch PDF tool', blurb: 'One action for many PDFs at once', action: 'Do it to all', where: 'device', accept: PDF, many: true, sortable: false, preload: () => { import('./batch').catch(() => {}); unlockable() },
+    fields: [
+      { key: 'job', label: 'What to do to every file', type: 'select', value: 'clean', options: [['clean', 'Remove hidden details'], ['protect', 'Add the same password'], ['unlock', 'Remove the same password'], ['watermark', 'Watermark'], ['numbers', 'Add page numbers'], ['rotate', 'Rotate every page'], ['a4', 'Fit pages to A4'], ['flatten', 'Flatten'], ['jpg', 'Save pages as JPG'], ['text', 'Save the text']] },
+      { key: 'pw', label: 'Password', type: 'password', value: '', hint: 'At least 8 characters.', when: ['job', ['protect']] },
+      { key: 'again', label: 'Repeat password', type: 'password', value: '', when: ['job', ['protect']] },
+      { key: 'old', label: 'Current password', type: 'password', value: '', when: ['job', ['unlock']] },
+      { key: 'text', label: 'Watermark text', type: 'text', value: 'Confidential', when: ['job', ['watermark']] },
+      { key: 'turn', label: 'Turn', type: 'select', value: '90', options: [['90', 'Right'], ['270', 'Left'], ['180', 'Upside down']], when: ['job', ['rotate']] }],
+    run: async (f, v, c) => (await import('./batch')).batch(f, v, c.say, c.signal) },
   { id: 'ai-explain', name: 'Explain this letter', blurb: 'A notice or bill in plain words, in your language', action: 'Explain it', where: 'server', accept: PDF, ai: true, group: 'ai',
     fields: [{ key: 'option', label: 'Explain in', type: 'select', value: 'English', options: ['English', 'Hindi', 'Telugu', 'Tamil', 'Kannada', 'Malayalam', 'Marathi', 'Bengali', 'Gujarati', 'Urdu'].map(l => [l, l] as [string, string]) }],
     run: (f, v, c) => runOnServer('ai-explain', f[0], v.option, c.say, c.signal) },
@@ -108,9 +148,11 @@ export const TOOLS: Tool[] = [
   { id: 'clean', name: 'Remove hidden details', blurb: 'Author, location, dates and attachments', action: 'Clean files', where: 'device', accept: ['pdf', ...IMG], many: true, sortable: false,
     preload: () => { redacting().catch(() => {}); local().then(l => l.loadQpdf()).catch(() => {}) },
     run: async (f, _, c) => (await redacting()).clean(f, c.say) },
-  { id: 'crop', name: 'Crop pages', blurb: 'Trim the margins of every page', action: 'Crop PDF', where: 'device', accept: PDF, preload: warm,
-    fields: (['top', 'right', 'bottom', 'left'] as const).map(k => ({ key: k, label: `Trim from ${k}, in mm`, type: 'number' as const, value: '0', min: 0 })),
-    run: async (f, v) => (await editing()).crop(f[0], [+v.top, +v.right, +v.bottom, +v.left]) },
+  { id: 'crop', name: 'Crop and resize', blurb: 'Trim margins or fit pages to A4', action: 'Save PDF', where: 'device', accept: PDF, preload: warm,
+    fields: [
+      { key: 'paper', label: 'Page size', type: 'select', value: 'same', options: [['same', 'Leave as it is'], ['a4', 'Fit to A4'], ['letter', 'Fit to Letter'], ['legal', 'Fit to Legal']] },
+      ...(['top', 'right', 'bottom', 'left'] as const).map(k => ({ key: k, label: `Trim from ${k}, in mm`, type: 'number' as const, value: '0', min: 0 }))],
+    run: async (f, v) => (await editing()).cropAndResize(f[0], [+v.top, +v.right, +v.bottom, +v.left], v.paper) },
   { id: 'flatten', name: 'Flatten PDF', blurb: 'Fix form entries and notes into the page', action: 'Flatten PDF', where: 'device', accept: PDF,
     preload: () => { warm(); local().then(l => l.loadQpdf()).catch(() => {}) },
     run: async f => (await editing()).flatten(f[0]) },

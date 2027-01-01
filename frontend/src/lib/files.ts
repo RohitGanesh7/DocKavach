@@ -1,7 +1,8 @@
 export const fits = (t: { accept: string[]; many?: boolean }, files: File[]) =>
   files.length > 0 && files.every(f => t.accept.includes(ext(f.name))) && (t.many || files.length === 1)
 
-export type Output = { name: string; blob: Blob; note?: string; text?: string }
+export type Part = ['same' | 'del' | 'add', string]
+export type Output = { name: string; blob: Blob; note?: string; text?: string; changes?: { page: number; parts: Part[] }[] }
 
 export const ext = (name: string) => name.split('.').pop()!.toLowerCase()
 export const stem = (name: string) => name.replace(/\.[^.]+$/, '')

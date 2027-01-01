@@ -1,35 +1,94 @@
 // Edit and sign, fill forms, crop, flatten, bulk certificates and GST invoices. All in the browser.
-import { PDFCheckBox, PDFDocument, PDFDropdown, PDFRadioGroup, PDFTextField, PDFOptionList, StandardFonts, BlendMode, rgb, degrees, type PDFPage } from 'pdf-lib'
+import { LineCapStyle, PDFCheckBox, PDFDocument, PDFDropdown, PDFRadioGroup, PDFTextField, PDFOptionList, StandardFonts, BlendMode, rgb, degrees, type PDFPage } from 'pdf-lib'
 import { zipSync } from 'fflate'
 import { stem, type Output } from '../lib/files'
 import { open, pdfBlob, place, qpdf, seen, toBlob, view, type Progress } from './local'
-import type { FormField, Item } from '../lib/items'
+import { head, type FormField, type Item } from '../lib/items'
 
-async function textPng(pdf: PDFDocument, text: string) {
+const FACES = { sans: '"Anek Latin Variable", Arial, sans-serif', serif: '"Times New Roman", serif', mono: '"Courier New", monospace' }
+
+/** Text drawn by the browser, so every script it can show will work. The baseline sits 98 of 130 pixels down. */
+async function textPng(pdf: PDFDocument, text: string, color = '#101a3d', face: keyof typeof FACES = 'sans', bold = false) {
   const canvas = document.createElement('canvas')
   const g = canvas.getContext('2d')!
-  const font = '500 96px "Anek Latin Variable", system-ui, sans-serif'
+  const font = `${bold ? 700 : 500} 96px ${FACES[face]}`
   g.font = font
   canvas.width = Math.min(8000, Math.ceil(g.measureText(text).width) + 8)
   canvas.height = 130
   g.font = font
-  g.fillStyle = '#101a3d'
-  g.textBaseline = 'middle'
-  g.fillText(text, 4, 68)
+  g.fillStyle = color
+  g.fillText(text, 4, 98)
   return pdf.embedPng(await (await toBlob(canvas, 'image/png')).arrayBuffer())
 }
 
-/** Item positions are fractions of the page as the reader sees it, measured from the top left. */
+async function notePng(pdf: PDFDocument, text: string, width: number, size: number) {
+  const k = 4, canvas = document.createElement('canvas'), g = canvas.getContext('2d')!
+  const font = `500 ${size * k}px ${FACES.sans}`, pad = size * 0.5 * k
+  g.font = font
+  const lines: string[] = []
+  for (const para of text.split('\n')) {
+    let line = ''
+    for (const ch of para.split(/(\s+)/).flatMap(w => g.measureText(w).width > width * k - pad * 2 ? [...w] : [w])) {
+      if (line && g.measureText(line + ch).width > width * k - pad * 2) { lines.push(line); line = ch.trimStart() } else line += ch
+    }
+    lines.push(line)
+  }
+  canvas.width = Math.ceil(width * k)
+  canvas.height = Math.ceil(lines.length * size * 1.3 * k + pad * 2)
+  g.fillStyle = '#fff3a8'
+  g.fillRect(0, 0, canvas.width, canvas.height)
+  g.fillStyle = '#101a3d'
+  g.font = font
+  g.textBaseline = 'middle'
+  lines.forEach((l, i) => g.fillText(l, pad, pad + (i + 0.5) * size * 1.3 * k))
+  return { image: await pdf.embedPng(await (await toBlob(canvas, 'image/png')).arrayBuffer()), height: canvas.height / k }
+}
+
+const hex = (c = '#101a3d') => rgb(parseInt(c.slice(1, 3), 16) / 255, parseInt(c.slice(3, 5), 16) / 255, parseInt(c.slice(5, 7), 16) / 255)
+
 async function stamp(pdf: PDFDocument, page: PDFPage, it: Item, text = it.text ?? '') {
   const { width, height } = seen(page)
   const box = (w: number, h: number) => ({ ...place(page, it.x * width + w / 2, height - it.y * height - h / 2, w, h), width: w, height: h })
-  if (it.kind === 'highlight') page.drawRectangle({ ...box(it.w * width, it.h * height), color: rgb(1, 0.86, 0.2), opacity: 0.55, blendMode: BlendMode.Multiply })
-  else if (it.kind === 'box') page.drawRectangle({ ...box(it.w * width, it.h * height), borderColor: rgb(0.14, 0.25, 0.62), borderWidth: 1.5 })
-  else if (it.kind === 'sign') page.drawImage(await pdf.embedPng(it.image!), box(it.w * width, it.h * height))
-  else {
+  /** A point given as fractions from the top left. */
+  const at = (x: number, y: number) => place(page, x * width, height - y * height, 0, 0)
+  const rect = () => box(it.w * width, it.h * height)
+  if (it.kind === 'highlight') page.drawRectangle({ ...rect(), color: rgb(1, 0.86, 0.2), opacity: 0.55, blendMode: BlendMode.Multiply })
+  else if (it.kind === 'box') page.drawRectangle({ ...rect(), borderColor: hex(it.color ?? '#24409e'), borderWidth: 1.5 })
+  else if (it.kind === 'cover') page.drawRectangle({ ...rect(), color: hex(it.fill ?? '#ffffff') })
+  else if (it.kind === 'sign' || it.kind === 'image') page.drawImage(await pdf.embedPng(it.image!), rect())
+  else if (it.kind === 'ellipse') {
+    const { x, y } = at(it.x + it.w / 2, it.y + it.h / 2), turned = page.getRotation().angle % 180 !== 0
+    const rx = (it.w * width) / 2, ry = (it.h * height) / 2
+    page.drawEllipse({ x, y, xScale: turned ? ry : rx, yScale: turned ? rx : ry, borderColor: hex(it.color), borderWidth: 1.5 })
+  } else if (it.kind === 'line' || it.kind === 'arrow' || it.kind === 'draw') {
+    const pts = it.pts!.map(([x, y]) => [(it.x + x) * width, (it.y + y) * height])
+    const stroke = (a: number[], b: number[]) => page.drawLine({ start: at(a[0] / width, a[1] / height), end: at(b[0] / width, b[1] / height), thickness: 2, color: hex(it.color), lineCap: LineCapStyle.Round })
+    for (let i = 1; i < pts.length; i++) stroke(pts[i - 1], pts[i])
+    if (it.kind === 'arrow') for (const p of head(pts[0], pts[pts.length - 1], 11)) stroke(p, pts[pts.length - 1])
+  } else if (it.kind === 'note') {
+    if (!text.trim()) return
+    const w = it.w * width
+    const note = await notePng(pdf, text, w, it.h * height)
+    page.drawImage(note.image, box(w, note.height))
+  } else if (it.kind === 'replace') {
+    page.drawRectangle({ ...rect(), color: hex(it.fill ?? '#ffffff') })
+    if (!text.trim()) return
+    const size = it.size! * height, baseline = it.base! * height, x = it.x * width + 1
+    const [regular, bold] = it.font === 'serif' ? [StandardFonts.TimesRoman, StandardFonts.TimesRomanBold]
+      : it.font === 'mono' ? [StandardFonts.Courier, StandardFonts.CourierBold] : [StandardFonts.Helvetica, StandardFonts.HelveticaBold]
+    const font = await pdf.embedFont(it.bold ? bold : regular)
+    try {
+      font.encodeText(text) // only Western letters; anything else is drawn as a picture below
+      page.drawText(text, { ...place(page, x, height - baseline, 0, 0), size, font, color: hex(it.color) })
+    } catch {
+      const img = await textPng(pdf, text, it.color, it.font, it.bold)
+      const h = (size * 130) / 96, w = (h * img.width) / img.height
+      page.drawImage(img, { ...place(page, x - (size * 4) / 96 + w / 2, height - baseline + (size * 98) / 96 - h / 2, w, h), width: w, height: h })
+    }
+  } else {
     const value = it.kind === 'tick' ? '✓' : text
     if (!value.trim()) return
-    const img = await textPng(pdf, value)
+    const img = await textPng(pdf, value, it.color)
     const h = it.h * height
     let w = (h * img.width) / img.height
     w = Math.min(w, width * (1 - it.x))
@@ -37,7 +96,7 @@ async function stamp(pdf: PDFDocument, page: PDFPage, it: Item, text = it.text ?
   }
 }
 
-export async function editPdf(file: File, items: Item[], fills: Record<string, string | boolean>): Promise<Output[]> {
+export async function editPdf(file: File, items: Item[], fills: Record<string, string | boolean>, tag = 'signed', fix = false): Promise<Output[]> {
   const pdf = await open(file)
   if (Object.keys(fills).length) {
     const form = pdf.getForm()
@@ -50,10 +109,14 @@ export async function editPdf(file: File, items: Item[], fills: Record<string, s
     try { form.updateFieldAppearances(await pdf.embedFont(StandardFonts.Helvetica)) } catch {
       throw new Error('Form fields accept English letters and numbers only. For other scripts, place a text box instead.')
     }
-  } else if (!items.length) throw new Error('Add something to the page, or fill in a field, first.')
+  } else if (!items.length && !fix) throw new Error(tag === 'filled' ? 'Fill in at least one field first.' : 'Add something to the page, or fill in a field, first.')
   const pages = pdf.getPages()
   for (const it of items) await stamp(pdf, pages[it.page], it)
-  return [{ name: `${stem(file.name)}-signed.pdf`, blob: pdfBlob(await pdf.save({ updateFieldAppearances: false })) }]
+  let blob = pdfBlob(await pdf.save({ updateFieldAppearances: false }))
+  if (fix) blob = await qpdf(new File([blob], file.name), ['--generate-appearances', '--flatten-annotations=all', '--'])
+  const note = items.some(i => i.kind === 'replace' || i.kind === 'cover')
+    ? 'Covered text is hidden from view but still inside the file. To remove private details for good, use "Redact and mask".' : undefined
+  return [{ name: `${stem(file.name)}-${tag}.pdf`, blob, note }]
 }
 
 export async function formFields(file: File): Promise<FormField[]> {
@@ -70,21 +133,41 @@ export async function formFields(file: File): Promise<FormField[]> {
   } catch { return [] }
 }
 
-export async function crop(file: File, mm: number[]): Promise<Output[]> {
+const PAPER: Record<string, [number, number]> = { a4: [595.28, 841.89], letter: [612, 792], legal: [612, 1008] }
+
+export async function cropAndResize(file: File, mm: number[], paper: string): Promise<Output[]> {
   if (mm.some(n => !(n >= 0))) throw new Error('Margins must be 0 or more.')
-  if (mm.every(n => n === 0)) throw new Error('Enter how much to trim from at least one side.')
+  if (paper === 'same' && mm.every(n => n === 0)) throw new Error('Enter how much to trim, or choose a new page size.')
   const [top, right, bottom, left] = mm.map(n => (n * 72) / 25.4)
   const pdf = await open(file)
-  for (const page of pdf.getPages()) {
+  const pages = pdf.getPages()
+  const boxes = pages.map(page => {
     const r = ((page.getRotation().angle % 360) + 360) % 360
     // Turn "as seen" margins into the page's stored orientation.
     const sides = [top, right, bottom, left]
     const [t, rt, b, l] = sides.map((_, i) => sides[(i + r / 90) % 4])
     const c = page.getCropBox()
     if (c.width - l - rt < 36 || c.height - t - b < 36) throw new Error('Those margins would leave almost nothing. Use smaller numbers.')
-    page.setCropBox(c.x + l, c.y + b, c.width - l - rt, c.height - t - b)
+    return { x: c.x + l, y: c.y + b, width: c.width - l - rt, height: c.height - t - b }
+  })
+  if (paper === 'same') {
+    pages.forEach((page, i) => page.setCropBox(boxes[i].x, boxes[i].y, boxes[i].width, boxes[i].height))
+    return [{ name: `${stem(file.name)}-cropped.pdf`, blob: pdfBlob(await pdf.save()), note: 'Trimmed areas are hidden, not erased.' }]
   }
-  return [{ name: `${stem(file.name)}-cropped.pdf`, blob: pdfBlob(await pdf.save()), note: 'Trimmed areas are hidden, not erased.' }]
+  const out = await PDFDocument.create()
+  for (const [i, page] of pages.entries()) {
+    const box = boxes[i]
+    // Keep each page's own direction: wide pages stay wide.
+    let [w, h] = PAPER[paper]
+    if (box.width > box.height) [w, h] = [h, w]
+    const sheet = out.addPage([w, h])
+    sheet.setRotation(page.getRotation())
+    if (!page.node.Contents()) continue
+    const part = await out.embedPage(page, { left: box.x, bottom: box.y, right: box.x + box.width, top: box.y + box.height })
+    const k = Math.min(w / box.width, h / box.height)
+    sheet.drawPage(part, { x: (w - box.width * k) / 2, y: (h - box.height * k) / 2, width: box.width * k, height: box.height * k })
+  }
+  return [{ name: `${stem(file.name)}-resized.pdf`, blob: pdfBlob(await out.save()), note: 'Links, comments and form fields are not kept when pages are resized.' }]
 }
 
 export async function flatten(file: File): Promise<Output[]> {

@@ -8,7 +8,6 @@ import { agentName, when } from '../lib/format'
 import { clearRuns, togglePin, useActivity, type Run } from '../lib/activity'
 import { CATEGORIES, categoryOf } from '../lib/categories'
 import { fits, plural, size } from '../lib/files'
-import { loadRatings, useRatings } from '../lib/ratings'
 
 const byId = (id: string) => TOOLS.find(t => t.id === id)
 const onDevice = TOOLS.filter(t => t.where === 'device').length
@@ -32,7 +31,7 @@ export function Dashboard({ files, setFiles, go, server }: Props) {
         <h1 tabIndex={-1}>{hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'}, {user?.name.split(' ')[0]}</h1>
         <p>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
       </div>
-      <a className="ghost" href="/chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H11l-5 4v-4H3z" /></svg>Ask for help</a>
+      <a className="ghost" href="#/chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H11l-5 4v-4H3z" /></svg>Ask for help</a>
     </header>
 
     <LastSignIn />
@@ -63,7 +62,7 @@ function LastSignIn() {
       .then(a => setLast(a.history.filter(e => e.kind === 'login' || e.kind === 'signup')[1])).catch(() => {})
   }, [])
   if (!last) return null
-  return <p className="lastin">Last sign-in: {when(last.at)} on {agentName(last.agent)}, from {last.ip}. <a href="/account">Not you?</a></p>
+  return <p className="lastin">Last sign-in: {when(last.at)} on {agentName(last.agent)}, from {last.ip}. <a href="#/account">Not you?</a></p>
 }
 
 /** The drop area, drawn as a desk with the file on it. */
@@ -170,7 +169,7 @@ function Recent({ runs }: { runs: Run[] }) {
   return <section className="card">
     <div className="card-head"><h2>Recent activity</h2>{runs.length > 0 && <button className="quiet" onClick={clearRuns}>Clear</button>}</div>
     {runs.length === 0
-      ? <div className="nothing"><p>No tasks yet</p><small>Finish your first task and it appears here.</small><a href="/merge">Try merging two PDFs</a></div>
+      ? <div className="nothing"><p>No tasks yet</p><small>Finish your first task and it appears here.</small><a href="#/merge">Try merging two PDFs</a></div>
       : <table><thead><tr><th>Tool</th><th>Processed</th><th>When</th><th><span className="sr">Open</span></th></tr></thead>
         <tbody>{runs.slice(0, 6).map((r, i) => {
           const t = byId(r.id)
@@ -178,7 +177,7 @@ function Recent({ runs }: { runs: Run[] }) {
             <td><Icon id={t.id} />{t.name}</td>
             <td><em className={t.where}>{t.where === 'device' ? 'Device' : 'Server'}</em></td>
             <td>{ago(r.at)}</td>
-            <td><a href={`/${t.id}`} aria-label={`Open ${t.name}`}>Open</a></td>
+            <td><a href={`#/${t.id}`} aria-label={`Open ${t.name}`}>Open</a></td>
           </tr>
         })}</tbody></table>}
   </section>
@@ -189,16 +188,14 @@ function Pinned({ pins }: { pins: string[] }) {
   return <section className="card">
     <h2>Pinned tools</h2>
     {list.length === 0 ? <div className="nothing"><p>Nothing pinned</p><small>Press the star on any tool below to keep it here.</small></div>
-      : <ul className="pinned">{list.map(t => <li key={t.id}><a href={`/${t.id}`}><Icon id={t.id} /><span>{t.name}<small>{categoryOf(t)}</small></span></a></li>)}</ul>}
+      : <ul className="pinned">{list.map(t => <li key={t.id}><a href={`#/${t.id}`}><Icon id={t.id} /><span>{t.name}<small>{categoryOf(t)}</small></span></a></li>)}</ul>}
   </section>
 }
 
 function Library({ pins }: { pins: string[] }) {
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState('All')
-  const { tools: ratings, loaded } = useRatings()
   const box = useRef<HTMLInputElement>(null)
-  useEffect(() => { if (!loaded) void loadRatings() }, [loaded])
   // Press "/" anywhere on the dashboard to search.
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -220,14 +217,12 @@ function Library({ pins }: { pins: string[] }) {
     <div className="filters" role="group" aria-label="Filter by type">
       {['All', ...CATEGORIES.map(c => c.name)].map(n => <button key={n} aria-pressed={group === n} onClick={() => setGroup(n)}>{n}</button>)}
     </div>
-    <ul className="tiles">{shown.map(t => {
-      const r = ratings[t.id]
-      return <li key={t.id} className={`tile ${t.where}`}>
-      <a href={`/${t.id}`}><span className="badge"><Icon id={t.id} /></span>
-        <span><strong>{t.name}</strong><small>{t.blurb}</small><em>{t.where === 'device' ? 'On your device' : t.ai ? 'AI on server' : 'On server'}{r ? ` · ★ ${r.avg.toFixed(1)} (${r.count})` : ''}</em></span></a>
+    <ul className="tiles">{shown.map(t => <li key={t.id} className={`tile ${t.where}`}>
+      <a href={`#/${t.id}`}><span className="badge"><Icon id={t.id} /></span>
+        <span><strong>{t.name}</strong><small>{t.blurb}</small><em>{t.where === 'device' ? 'On your device' : t.ai ? 'AI on server' : 'On server'}</em></span></a>
       <button className="pin" aria-pressed={pins.includes(t.id)} aria-label={`Pin ${t.name}`} onClick={() => togglePin(t.id)}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.700 5.800 6.300.7-4.700 4.300 1.300 6.200-5.600-3.200L6.400 20l1.3-6.200L3 9.5l6.3-.7z" /></svg></button>
-    </li>})}</ul>
+    </li>)}</ul>
     {!shown.length && <p className="hint">No tool matches “{query}”. Try a simpler word.</p>}
   </section>
 }

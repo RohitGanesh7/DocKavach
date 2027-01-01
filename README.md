@@ -4,7 +4,7 @@ Private PDF and document tools. Before launch, check that the domain and the nam
 
 | Where it runs | Tools |
 |---|---|
-| In the browser, no upload | Merge, sort pages, images to PDF, PDF to images, add password, remove password, watermark, page numbers, shrink images, split PDF, scan to PDF, HEIC to JPG, resize to a file size, edit and sign, crop, flatten, bulk certificates, GST invoice |
+| In the browser, no upload | Merge, sort pages, images to PDF, PDF to images, add password, remove password, watermark, page numbers, shrink images, split PDF, scan to PDF, HEIC to JPG, resize to a file size, edit and sign, crop and resize, flatten, bulk certificates, GST invoice, delete and rotate pages, annotate, cover and replace text, fill forms, PDF to text, compare, privacy check, share safely, batch |
 | On your server | OCR for scans, Office to PDF and PDF/A, compress, PDF to Word, Excel and PowerPoint, HTML to PDF |
 | AI on your server | Chat with PDF, summarise, translate, invoice and resume data |
 
@@ -62,7 +62,13 @@ Then open `#/admin`: accounts, sign-ins, wrong passwords, most used tools, CSV d
 
 - **Redact and mask** (`frontend/src/engine/redact.ts`) rebuilds every page of a PDF as a picture with the marked areas painted in, so no text or attachments from the original remain. The text is no longer selectable.
 - Automatic finding reads the PDF's text only. It does not read scans or photos; mark those by hand, including QR codes. It can miss things, so the person must check every page.
-- **Remove hidden details** strips document properties, XMP data, comment authors, attachments and scripts from PDFs, and camera and location data from images. It does not change what is visible, or data inside pictures embedded in a PDF. It breaks digital signatures.
+- **Remove hidden details** strips document properties, XMP data, comment authors, attachments and scripts from PDFs, and camera and location data from images. It also removes camera and location data from JPEG photos inside a PDF. It does not change what is visible. It breaks digital signatures.
+
+## Editing, comparing and checking
+
+- **Cover and replace text** paints over a line and writes the new one on top. The old words stay inside the file, so use Redact and mask for anything private. The font is the closest standard one, not the original.
+- **Compare PDFs** compares words, and flags pages whose words match but look different. It does not read scans.
+- **Privacy check** reports the hidden details it knows how to find. An empty report is not a guarantee.
 
 ## Run it
 

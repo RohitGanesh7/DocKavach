@@ -14,8 +14,8 @@ export function Landing({ files, setFiles, go, server }: { files: File[]; setFil
   return <>
     <header className="hero">
       <nav className="bar"><Brand /><span className="bar-links">{user
-        ? <><a href="/chat">Chat</a><a className="open-app" href="/dashboard">Open dashboard</a></>
-        : <><a href="/login">Sign in</a><a className="open-app" href="/signup">Create account</a></>}</span></nav>
+        ? <><a href="#/chat">Chat</a><a className="open-app" href="#/dashboard">Open dashboard</a></>
+        : <><a href="#/login">Sign in</a><a className="open-app" href="#/signup">Create account</a></>}</span></nav>
       <div className="hero-in">
         <div className="pitch">
           <h1 tabIndex={-1}>A shield for your papers</h1>
@@ -54,7 +54,7 @@ export function Landing({ files, setFiles, go, server }: { files: File[]; setFil
 
 const List = ({ tools }: { tools: Tool[] }) => (
   <ul className="tools">{tools.map(t =>
-    <li key={t.id}><a href={`/${t.id}`}><Icon id={t.id} /><span><strong>{t.name}</strong><small>{t.blurb}</small></span></a></li>)}
+    <li key={t.id}><a href={`#/${t.id}`}><Icon id={t.id} /><span><strong>{t.name}</strong><small>{t.blurb}</small></span></a></li>)}
   </ul>
 )
 

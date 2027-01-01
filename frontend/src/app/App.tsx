@@ -5,7 +5,6 @@ import { health, type Health } from '../engine/server'
 import { Shell } from '../layout/Shell'
 import { BRAND } from '../lib/brand'
 import { loadMe, useAuth } from '../lib/auth'
-import { currentRoute, navigate, setSeoMeta } from '../lib/nav'
 import { countView } from '../lib/stats'
 import { Account } from '../pages/Account'
 import { Admin } from '../pages/Admin'
@@ -15,10 +14,10 @@ import { Dashboard } from '../pages/Dashboard'
 import { Landing } from '../pages/Landing'
 import { ToolPage } from '../pages/ToolPage'
 
-const DEFAULT_DESC = 'PDF and document tools that run on your own device. Merge, sort, protect and convert without uploading.'
+const route = () => location.hash.slice(2)
 
 export function App() {
-  const [id, setId] = useState(currentRoute)
+  const [id, setId] = useState(route)
   const [files, setFiles] = useState<File[]>([])
   const [server, setServer] = useState<Health | null | undefined>()
   const first = useRef(true)
@@ -28,40 +27,20 @@ export function App() {
   const entry = id === 'login' || id === 'signup'
 
   useEffect(() => {
-    const on = () => setId(currentRoute())
-    addEventListener('popstate', on)
+    const on = () => setId(route())
     addEventListener('hashchange', on)
-    const onLink = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-      const a = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href]')
-      if (!a || a.target || a.hasAttribute('download')) return
-      const href = a.getAttribute('href')
-      if (!href || !href.startsWith('/') || href.startsWith('//') || href.startsWith('/api/')) return
-      e.preventDefault()
-      navigate(href.slice(1))
-    }
-    document.addEventListener('click', onLink)
     health().then(setServer)
     loadMe()
     // A file dropped outside a drop area would otherwise make the browser leave the page.
     const stop = (e: DragEvent) => e.preventDefault()
     addEventListener('dragover', stop)
     addEventListener('drop', stop)
-    return () => {
-      removeEventListener('popstate', on)
-      removeEventListener('hashchange', on)
-      document.removeEventListener('click', onLink)
-      removeEventListener('dragover', stop)
-      removeEventListener('drop', stop)
-    }
+    return () => { removeEventListener('hashchange', on); removeEventListener('dragover', stop); removeEventListener('drop', stop) }
   }, [])
 
   useEffect(() => {
-    if (tool) setSeoMeta(`${tool.name} | ${BRAND}`, `${tool.blurb}. ${tool.where === 'device' ? 'Runs privately on your device with no upload.' : 'Fast private document processing.'}`, `/${tool.id}`)
-    else if (id === 'chat') setSeoMeta(`Assistant | ${BRAND}`, 'Find the right PDF or document tool for your task.', '/chat')
-    else if (id === 'login') setSeoMeta(`Sign in | ${BRAND}`, 'Sign in to your DocKavach document workspace.', '/login')
-    else if (id === 'signup') setSeoMeta(`Create account | ${BRAND}`, 'Create a free DocKavach account for private PDF and document tools.', '/signup')
-    else if (!inApp && !entry) setSeoMeta(`${BRAND}: private PDF tools`, DEFAULT_DESC, '/')
+    if (tool) document.title = `${tool.name} | ${BRAND}`
+    else if (!inApp && !entry) document.title = `${BRAND}: private PDF tools`
     if (first.current) { first.current = false; return }
     scrollTo(0, 0)
     document.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true })
@@ -70,9 +49,9 @@ export function App() {
   useEffect(() => { countView(id) }, [id])
 
   // Someone who is already signed in has no use for the sign-in screen.
-  useEffect(() => { if (entry && user) navigate('dashboard') }, [entry, user])
+  useEffect(() => { if (entry && user) location.hash = '/dashboard' }, [entry, user])
 
-  const go = (to: string, carry: File[]) => { setFiles(carry); navigate(to) }
+  const go = (to: string, carry: File[]) => { setFiles(carry); location.hash = `/${to}` }
 
   if (entry) return <Auth mode={id as 'login' | 'signup'} />
   if (!inApp) return <><Landing files={files} setFiles={setFiles} go={go} server={server} />{user && <Assistant server={server} />}</>

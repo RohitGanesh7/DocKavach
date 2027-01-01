@@ -42,8 +42,8 @@ export function Auth({ mode }: { mode: 'login' | 'signup' }) {
           <button className="primary" disabled={busy}>{busy ? 'Please wait…' : creating ? 'Create account' : 'Sign in'}</button>
           {creating && <p className="fine">We keep your name, email, a scrambled form of your password, sign-in times with internet address and browser, and which tools you use. Never your documents or file names. The administrator can see these details. You can delete your account at any time.</p>}
         </>}
-        <p>{creating ? <>Already have an account? <a href="/login">Sign in</a></> : signup ? <>New here? <a href="/signup">Create an account</a></> : 'Forgot your password? Ask the administrator.'}</p>
-        <p><a href="/">Back to the home page</a></p>
+        <p>{creating ? <>Already have an account? <a href="#/login">Sign in</a></> : signup ? <>New here? <a href="#/signup">Create an account</a></> : 'Forgot your password? Ask the administrator.'}</p>
+        <p><a href="#/">Back to the home page</a></p>
       </form>
     </section>
   </main>

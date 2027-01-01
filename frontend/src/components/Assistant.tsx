@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAssistant } from '../engine/assistant'
 import type { Health } from '../engine/server'
-import { navigate } from '../lib/nav'
 
 export function Assistant({ server }: { server: Health | null | undefined }) {
   const [open, setOpen] = useState(false)
@@ -21,7 +20,7 @@ export function Assistant({ server }: { server: Health | null | undefined }) {
   if (!open) return <button ref={launch} className="ask-button" onClick={() => setOpen(true)}>Ask a question</button>
   return <section className="chat" role="dialog" aria-label="Assistant" onKeyDown={e => { if (e.key === 'Escape') close() }}>
     <header><h2>Assistant</h2>
-      <a className="quiet" href="/chat" onClick={close}>Full page</a>
+      <a className="quiet" href="#/chat" onClick={close}>Full page</a>
       {turns.length > 0 && <button className="quiet" disabled={busy} onClick={() => setTurns([])}>Clear</button>}
       <button className="quiet" onClick={close}>Close</button></header>
     <p className="note">{ai ? "Your messages go to our server's AI and aren't stored. Don't type passwords or ID numbers. Answers can be wrong."
@@ -29,7 +28,7 @@ export function Assistant({ server }: { server: Health | null | undefined }) {
     <div className="log" role="log" aria-live="polite">
       {turns.length === 0 && <p>{ai ? 'Ask me anything.' : 'What do you want to do with your file?'}</p>}
       {turns.map((t, i) => <div key={i} className={`turn ${t.role}`}><p>{t.content}</p>
-        {t.tools && t.tools.length > 0 && <ul className="chips">{t.tools.map(x => <li key={x.id}><button className={x.where} onClick={() => { navigate(x.id); close() }}>{x.name}</button></li>)}</ul>}</div>)}
+        {t.tools && t.tools.length > 0 && <ul className="chips">{t.tools.map(x => <li key={x.id}><button className={x.where} onClick={() => { location.hash = `/${x.id}`; close() }}>{x.name}</button></li>)}</ul>}</div>)}
       {busy && <p className="status"><i className="spin" />Thinking</p>}
       <div ref={end} />
     </div>

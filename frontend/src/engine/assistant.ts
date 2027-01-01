@@ -8,7 +8,7 @@ export type Turn = { role: 'user' | 'assistant'; content: string; tools?: Tool[]
 
 // Words people use for each job, for finding a tool without any AI.
 const WORDS: Record<string, string> = {
-  merge: 'merge join combine', pages: 'reorder rotate turn delete page sort', split: 'split separate', 'images-to-pdf': 'photo image jpg to pdf',
+  merge: 'merge join combine', pages: 'reorder organise organize sort page', split: 'split separate extract range', 'images-to-pdf': 'photo image jpg to pdf',
   scan: 'scan camera paper', 'pdf-to-images': 'pdf to jpg png image', heic: 'heic iphone', 'target-size': 'kb size limit portal resize',
   'shrink-images': 'shrink image smaller', edit: 'sign signature fill form edit highlight', crop: 'crop margin trim', flatten: 'flatten',
   'safe-id': 'safe id copy aadhaar pan kyc share proof', kit: 'application exam job form photo signature certificates portal upload', 'ai-explain': 'explain letter notice bill understand meaning',
@@ -17,7 +17,9 @@ const WORDS: Record<string, string> = {
   bulk: 'certificate bulk letters csv', invoice: 'invoice gst bill', ocr: 'ocr searchable text scanned', compress: 'compress reduce smaller pdf',
   office: 'word excel powerpoint docx to pdf', html: 'html web page', 'to-word': 'pdf to word docx', 'to-excel': 'pdf to excel table',
   'to-slides': 'pdf to powerpoint slides', 'ai-chat': 'ask question chat pdf', 'ai-summary': 'summary summarise summarize',
-  'ai-translate': 'translate hindi telugu', 'ai-extract': 'extract data resume invoice',
+  'ai-translate': 'translate hindi telugu',
+  'delete-pages': 'delete remove page', rotate: 'rotate turn sideways', annotate: 'annotate highlight draw note comment shape arrow', 'replace-text': 'edit change replace text correct cover whiteout picture',
+  'fill-form': 'fill form field', 'pdf-text': 'text markdown copy extract', compare: 'compare difference changed version', 'privacy-check': 'check privacy metadata reveal', 'share-safe': 'share send safe safely email', batch: 'batch many multiple all files', 'ai-extract': 'extract data resume invoice',
 }
 
 export function find(question: string) {

@@ -2,7 +2,6 @@
 import { useSyncExternalStore } from 'react'
 import { useUser } from './activity'
 import { demo } from './demo'
-import { navigate } from './nav'
 
 export type User = { id: number; email: string; name: string; role: 'user' | 'admin'; created: number }
 type State = { user: User | null | undefined; signup: boolean; offline: boolean }
@@ -46,7 +45,7 @@ export async function signIn(kind: 'login' | 'signup', body: { email: string; pa
 
 export async function signOut() {
   await api('/api/auth/logout', {}).catch(() => {})
-  navigate('')
+  location.hash = ''
   signedOut()
 }
 

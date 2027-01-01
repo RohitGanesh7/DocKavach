@@ -1,8 +1,9 @@
 // True redaction and metadata cleaning. Everything here runs inside the browser.
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRef, PDFStream } from 'pdf-lib'
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFRef, PDFStream } from 'pdf-lib'
 import { ext, plural, stem, type Output } from '../lib/files'
 import type { Item } from '../lib/items'
 import { pdfBlob, qpdf, toBlob, view, type Progress } from './local'
+import { hasCameraData, isJpeg, withoutCameraData } from './jpeg'
 
 export const KINDS = [
   { id: 'aadhaar', name: 'Aadhaar number', note: 'keeps the last 4 digits' },
@@ -181,7 +182,14 @@ async function cleanPdf(file: File): Promise<Output> {
     if (info instanceof PDFRef) ctx.delete(info)
     ctx.trailerInfo.Info = undefined
   }
-  for (const [, object] of ctx.enumerateIndirectObjects()) {
+  for (const [ref, object] of ctx.enumerateIndirectObjects()) {
+    // Photos placed in a PDF can carry their own camera and location block.
+    if (object instanceof PDFRawStream && isJpeg(object.dict.lookup(N('Filter'))) && hasCameraData(object.contents)) {
+      const bytes = withoutCameraData(object.contents)
+      object.dict.set(N('Length'), PDFNumber.of(bytes.length))
+      ctx.assign(ref, PDFRawStream.of(object.dict, bytes))
+      found.add('camera data in photos')
+    }
     const dict = object instanceof PDFStream ? object.dict : object instanceof PDFDict ? object : null
     if (!dict) continue
     drop(dict, 'Metadata', 'hidden XML data')

@@ -40,13 +40,11 @@ def overview(_: dict = Depends(admin)):
             "ORDER BY e.at DESC LIMIT 300")]
         tools = [dict(r) for r in con.execute(
             "SELECT tool, COUNT(*) AS n FROM uses WHERE at > ? GROUP BY tool ORDER BY n DESC LIMIT 8", (now - 30 * DAY,))]
-        ratings = [dict(r) for r in con.execute(
-            "SELECT tool, ROUND(AVG(stars), 2) AS avg, COUNT(*) AS n FROM ratings GROUP BY tool ORDER BY avg DESC, n DESC LIMIT 8")]
         totals = {"users": one("SELECT COUNT(*) FROM users"),
                   "online": one("SELECT COUNT(DISTINCT user_id) FROM sessions WHERE seen > ?", now - 15 * 60),
                   "logins": days[-1]["logins"], "failed": days[-1]["failed"],
                   "tasks": one("SELECT COUNT(*) FROM uses WHERE at > ?", now - 30 * DAY)}
-    return {"totals": totals, "days": days, "users": users, "events": events, "tools": tools, "ratings": ratings}
+    return {"totals": totals, "days": days, "users": users, "events": events, "tools": tools}
 
 
 @router.post("/users/{user_id}", status_code=204)

@@ -1,9 +1,8 @@
 """Settings, all overridable with environment variables."""
 import os
-import tempfile
 from pathlib import Path
 
-JOB_ROOT = Path(os.getenv("JOB_ROOT", os.path.join(tempfile.gettempdir(), "dockavach-jobs")))  # a RAM disk in docker-compose.yml
+JOB_ROOT = Path(os.getenv("JOB_ROOT", "/tmp/dockavach-jobs"))  # a RAM disk in docker-compose.yml
 MAX_MB = int(os.getenv("MAX_MB", "50"))
 MAX_ACTIVE_JOBS = int(os.getenv("MAX_ACTIVE_JOBS", "10"))   # stored at once, any state
 WORKERS = int(os.getenv("WORKERS", "2"))                    # running at once
